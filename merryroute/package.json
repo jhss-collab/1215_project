@@ -1,0 +1,12 @@
+{
+  "name": "merryroute",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MerryRoute - AI 크리스마스 나들이 큐레이터 (MVP)",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

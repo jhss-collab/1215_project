@@ -1,0 +1,16 @@
+# 비밀 값(API 키)이 들어갈 수 있는 파일은 올리지 않습니다
+.env
+.env.*
+*.key
+*.pem
+
+# 의존성 및 로그
+node_modules/
+npm-debug.log*
+*.log
+
+# OS/에디터 파일
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
