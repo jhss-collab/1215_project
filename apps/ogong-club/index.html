@@ -143,7 +143,7 @@ textarea:focus,.choice:focus-visible,.btn:focus-visible,button:focus-visible{out
 .sum-list li{margin:8px 0}
 .policy{line-height:1.6;margin-top:10px}
 details summary{cursor:pointer;font-weight:700;margin-top:12px}
-.social{margin-top:26px}
+.btn.kakao{background:#FEE500;color:#191919;border-color:#FEE500}
 .stake .amt{font-size:1.25rem;font-weight:900}
 .rule{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}
 .rule td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
@@ -220,6 +220,7 @@ dl.kv dt{color:var(--ink-2)} dl.kv dd{margin:0;font-weight:700}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://js.tosspayments.com/v2/standard"></script>
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
 <script>
 /* =========================================================
    오공클럽 D+1 프로토타입 v2 — 단일 파일 (서버·로그인·결제 없음)
@@ -563,11 +564,11 @@ const views = {
     return `
     <span class="eyebrow">회원가입 · 1분</span>
     <h1>오공클럽에 오신 걸 환영해요</h1>
-    <p class="muted">닉네임만 있으면 시작할 수 있어요.</p>
+    <p class="muted">카카오 계정으로 간편하게 시작해요.</p>
     <div class="card">
       <h3>개인정보, 이렇게 써요</h3>
       <ul class="sum-list">
-        <li><b>받는 것</b> 닉네임, 미션 답변과 확인 기록</li>
+        <li><b>받는 것</b> 카카오 닉네임과 회원 번호, 미션 답변과 확인 기록</li>
         <li><b>쓰는 곳</b> 기수 진행률과 수료 리포트 만들기</li>
         <li><b>보관</b> 탈퇴하면 바로 지워요. 결제 기록만 법정 기간(5년) 보관해요.</li>
         <li><b>남에게</b> 팔지 않고 광고에 쓰지 않아요.</li>
@@ -584,22 +585,15 @@ const views = {
         </div>
       </details>
     </div>
-    <form id="signupForm" novalidate>
-      <label class="field"><span>닉네임 <b>(필수, 2~10글자)</b></span>
-        <input name="nickname" maxlength="10" autocomplete="nickname" placeholder="예: 정현아빠"></label>
-      <label class="check"><input type="checkbox" name="agree">
+    <div class="card">
+      <label class="check"><input type="checkbox" id="agreeBox">
         <span><b>(필수)</b> 개인정보 처리방침을 읽었고 동의해요</span></label>
-      <label class="check"><input type="checkbox" name="news">
+      <label class="check"><input type="checkbox" id="newsBox">
         <span><b>(선택)</b> 수료 리포트 소식 받기</span></label>
-      <p class="err" id="signupErr" role="alert"></p>
-      <button class="btn" type="submit">가입하고 시작하기</button>
-    </form>
-    <div class="social">
-      <p class="muted small center">간편 가입은 준비 중이에요</p>
-      <button class="btn secondary" disabled>카카오로 시작 (준비 중)</button>
-      <button class="btn secondary" disabled>구글로 시작 (준비 중)</button>
-      <button class="btn secondary" disabled>네이버로 시작 (준비 중)</button>
-    </div>`;
+    </div>
+    <p class="err" id="signupErr" role="alert"></p>
+    <button class="btn kakao" data-action="kakao-login" id="kakaoBtn">카카오로 시작하기</button>
+    <p class="small muted center">카카오 계정으로 로그인해요. 비밀번호는 저희가 받지 않아요.</p>`;
   },
   landing() {
     const p = progress();
@@ -737,7 +731,7 @@ const views = {
     const next = p.tr.missions[p.done];
     return `
     <div class="done-box"><div class="em">🎉</div><h1>Day ${p.done} 완료!</h1></div>
-    <div class="coach"><div class="av">🧑‍🏫</div><div class="bubble"><h3>오공 코치 한마디</h3>${line}</div></div>
+    <div class="coach"><div class="av">🧑‍🏫</div><div class="bubble"><h3>오공 코치 한마디</h3><span id="nudgeText">${line}</span></div></div>
     <div class="card">
       <div class="kpi3">
         <div><b>${p.done}/21</b><span>내 진행</span></div>
@@ -834,6 +828,25 @@ const views = {
 };
 
 /* ---------- 5. 라우터 ---------- */
+/* ---------- AI 코치 한마디 (서버 /api/nudge 경유, 실패하면 기본 문구 유지) ---------- */
+async function loadNudge(situation) {
+  const el = situation === "done" ? $("#nudgeText") : $("#helpNudge");
+  if (!el) return;
+  const p = progress(); if (!p) return;
+  const key = "nudge." + situation + "." + p.done;
+  const cached = store.get(key, null);
+  if (cached) { el.textContent = cached; return; }
+  try {
+    const res = await fetch("/api/nudge", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ situation, track: p.tr.title, day: p.day, done: p.done, lastChecks: p.subs.length ? p.subs[p.subs.length - 1].checks.filter(Boolean).length : 0 })
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.text) { store.set(key, data.text); if (el.isConnected) el.textContent = data.text; }
+  } catch (e) { /* 기본 문구를 그대로 둡니다 */ }
+}
+
 function render() {
   settlePointStake(false);
   const [r, a] = location.hash.replace(/^#\/?/, "").split("/");
@@ -852,6 +865,7 @@ function render() {
     default: html = views.landing();
   }
   app.innerHTML = html;
+  if ($("#nudgeText")) loadNudge("done");
   const tabs = $("#tabs"); tabs.hidden = !getEnroll() || !tab;
   tabs.querySelectorAll("a").forEach(x => { if (x.dataset.tab === tab) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
   window.scrollTo(0, 0); app.focus({ preventScroll: true });
@@ -936,12 +950,14 @@ document.addEventListener("click", async e => {
   if (act === "open-app") logEvent("open-app", b.dataset.app);
   if (act === "help") {
     logEvent("help", progress() && progress().day);
+    setTimeout(() => loadNudge("stuck"), 0);
     modal(`<h2 style="margin-top:0">이렇게 하면 돼요</h2>
       <div class="help"><ol>
         <li><b>완성된 문장 복사하기</b>를 누르세요.</li>
         <li><b>ChatGPT 열기</b>(또는 Gemini)를 누르고, 아래 입력칸을 <b>길게 눌러 '붙여넣기'</b> → 보내기(↑)를 누르세요.</li>
         <li>AI 답이 나오면 답을 <b>길게 눌러 복사</b>하고, 이 화면으로 돌아와 3번 칸에 붙여 넣으세요.</li>
       </ol></div>
+      <p class="small" id="helpNudge" style="color:#8a4b1f"></p>
       <p class="small muted">로그인 화면이 나오면 '로그인 없이 사용'이나 구글·카카오 계정으로 들어가면 돼요. 유료 결제 화면은 닫으세요.</p>`, null, "알겠어요");
   }
   if (act === "submit") {
@@ -968,18 +984,36 @@ document.addEventListener("click", async e => {
   if (act === "reset") modal(`<h2 style="margin-top:0">처음부터 다시 할까요?</h2><p>이 기기의 오공클럽 기록이 모두 지워져요.</p>`, () => { store.clear(); go("#/"); }, "지우고 다시", "취소");
 });
 
-document.addEventListener("submit", e => {
-  if (e.target.id !== "signupForm") return;
-  e.preventDefault();
-  const f = e.target; const err = $("#signupErr");
-  const nick = f.nickname.value.trim();
-  if (nick.length < 2) { err.textContent = "닉네임은 2글자 이상 적어 주세요."; return; }
-  if (!f.agree.checked) { err.textContent = "개인정보 처리방침에 동의해 주셔야 가입할 수 있어요."; return; }
-  store.set("account", { nickname: nick, newsOptIn: f.news.checked, policyVersion: "v1", agreedAt: new Date().toISOString() });
-  if (store.get("points", null) === null) addPoints(SIGNUP_POINTS, "grant");
-  logEvent("signup", { news: f.news.checked });
-  toast(nick + "님, 환영해요!");
-  go("#/q/1");
+/* ---------- 카카오 로그인 (JS SDK, 팝업 방식 · 서버 키 불필요) ---------- */
+// 카카오 개발자 센터 > 앱 > 앱 키 > JavaScript 키. 비어 있으면 로그인 버튼이 안내만 합니다.
+const KAKAO_JS_KEY = "";
+function kakaoReady() { return !!KAKAO_JS_KEY && !!window.Kakao; }
+function initKakao() {
+  if (kakaoReady() && !Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY);
+}
+async function kakaoLogin() {
+  const err = $("#signupErr");
+  if (!$("#agreeBox").checked) { err.textContent = "개인정보 처리방침에 동의해 주셔야 시작할 수 있어요."; return; }
+  if (!kakaoReady()) { err.textContent = "카카오 로그인 설정 전이에요. 관리자에게 알려 주세요."; return; }
+  initKakao();
+  const news = $("#newsBox").checked;
+  Kakao.Auth.login({
+    success: async () => {
+      try {
+        const me = await Kakao.API.request({ url: "/v2/user/me" });
+        const nick = ((me.kakao_account && me.kakao_account.profile && me.kakao_account.profile.nickname) || "회원").slice(0, 10);
+        store.set("account", { nickname: nick, provider: "kakao", providerUserId: String(me.id), newsOptIn: news, policyVersion: "v1", agreedAt: new Date().toISOString() });
+        if (store.get("points", null) === null) addPoints(SIGNUP_POINTS, "grant");
+        logEvent("signup", { provider: "kakao", news });
+        toast(nick + "님, 환영해요!");
+        go("#/q/1");
+      } catch (e) { err.textContent = "회원 정보를 가져오지 못했어요. 다시 시도해 주세요."; }
+    },
+    fail: () => { err.textContent = "카카오 로그인이 취소되었거나 실패했어요."; }
+  });
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-action=kakao-login]")) kakaoLogin();
 });
 
 setBig(store.get("big", false));
