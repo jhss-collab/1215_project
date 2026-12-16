@@ -1,0 +1,30 @@
+// 카카오 로그인 후 받은 인증 코드(code)를 액세스 토큰으로 바꿔 줍니다.
+// REST API 키는 서버 환경변수 KAKAO_REST_KEY 에서만 읽습니다 (코드에 넣지 않음).
+module.exports = async function handler(req, res) {
+  if (req.method !== "POST") return res.status(405).json({ error: "method not allowed" });
+
+  const { code, redirectUri } = req.body || {};
+  if (!code || !redirectUri) return res.status(400).json({ error: "code and redirectUri are required" });
+
+  const restKey = process.env.KAKAO_REST_KEY;
+  if (!restKey) return res.status(500).json({ error: "server not configured" });
+
+  try {
+    const body = new URLSearchParams({
+      grant_type: "authorization_code",
+      client_id: restKey,
+      redirect_uri: redirectUri,
+      code,
+    });
+    const r = await fetch("https://kauth.kakao.com/oauth/token", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded;charset=utf-8" },
+      body,
+    });
+    const data = await r.json();
+    if (!r.ok || !data.access_token) return res.status(400).json({ error: "token exchange failed" });
+    return res.status(200).json({ access_token: data.access_token });
+  } catch (e) {
+    return res.status(500).json({ error: "kakao request failed" });
+  }
+};

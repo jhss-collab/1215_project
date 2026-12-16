@@ -991,27 +991,49 @@ function kakaoReady() { return !!KAKAO_JS_KEY && !!window.Kakao; }
 function initKakao() {
   if (kakaoReady() && !Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY);
 }
-async function kakaoLogin() {
+// 카카오 로그인: 카카오 페이지로 이동 → 돌아오면 ?code 를 서버(/api/kakao/token)에서 토큰으로 교환
+const KAKAO_REDIRECT = location.origin + "/";
+function finishKakaoAccount(me, news) {
+  const nick = ((me.kakao_account && me.kakao_account.profile && me.kakao_account.profile.nickname) || "회원").slice(0, 10);
+  store.set("account", { nickname: nick, provider: "kakao", providerUserId: String(me.id), newsOptIn: news, policyVersion: "v1", agreedAt: new Date().toISOString() });
+  if (store.get("points", null) === null) addPoints(SIGNUP_POINTS, "grant");
+  logEvent("signup", { provider: "kakao", news });
+  toast(nick + "님, 환영해요!");
+  go("#/q/1");
+}
+function kakaoLogin() {
   const err = $("#signupErr");
   if (!$("#agreeBox").checked) { err.textContent = "개인정보 처리방침에 동의해 주셔야 시작할 수 있어요."; return; }
   if (!kakaoReady()) { err.textContent = "카카오 로그인 설정 전이에요. 관리자에게 알려 주세요."; return; }
   initKakao();
-  const news = $("#newsBox").checked;
-  Kakao.Auth.login({
-    success: async () => {
-      try {
-        const me = await Kakao.API.request({ url: "/v2/user/me" });
-        const nick = ((me.kakao_account && me.kakao_account.profile && me.kakao_account.profile.nickname) || "회원").slice(0, 10);
-        store.set("account", { nickname: nick, provider: "kakao", providerUserId: String(me.id), newsOptIn: news, policyVersion: "v1", agreedAt: new Date().toISOString() });
-        if (store.get("points", null) === null) addPoints(SIGNUP_POINTS, "grant");
-        logEvent("signup", { provider: "kakao", news });
-        toast(nick + "님, 환영해요!");
-        go("#/q/1");
-      } catch (e) { err.textContent = "회원 정보를 가져오지 못했어요. 다시 시도해 주세요."; }
-    },
-    fail: () => { err.textContent = "카카오 로그인이 취소되었거나 실패했어요."; }
-  });
+  sessionStorage.setItem("kakaoNews", $("#newsBox").checked ? "1" : "0");
+  Kakao.Auth.authorize({ redirectUri: KAKAO_REDIRECT });
 }
+async function handleKakaoReturn() {
+  const params = new URLSearchParams(location.search);
+  const code = params.get("code");
+  if (!code) return;
+  history.replaceState(null, "", location.pathname + "#/signup");
+  const news = sessionStorage.getItem("kakaoNews") === "1";
+  const err = () => $("#signupErr");
+  try {
+    const r = await fetch("/api/kakao/token", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code, redirectUri: KAKAO_REDIRECT }),
+    });
+    const data = await r.json();
+    if (!r.ok || !data.access_token) throw new Error("token");
+    initKakao();
+    Kakao.Auth.setAccessToken(data.access_token);
+    const me = await Kakao.API.request({ url: "/v2/user/me" });
+    finishKakaoAccount(me, news);
+  } catch (e) {
+    go("#/signup");
+    setTimeout(() => { const el = err(); if (el) el.textContent = "카카오 로그인 처리에 실패했어요. 다시 시도해 주세요."; }, 0);
+  }
+}
+handleKakaoReturn();
 document.addEventListener("click", e => {
   if (e.target.closest("[data-action=kakao-login]")) kakaoLogin();
 });
