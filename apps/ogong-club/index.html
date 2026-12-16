@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오공클럽 — 빈칸만 채우면 AI로 결과물 하나</title>
+<meta name="description" content="방법 몰라도, 혼자여도, 돈 더 들이지 않아도. 하루 5분 빈칸만 채우면 AI로 결과물 하나가 생기는 50대 21일 클럽">
+<meta name="theme-color" content="#FFF8EE">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23D9572B'/><text x='50' y='66' font-size='46' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>50</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#FFF8EE; --card:#FFFFFF; --ink:#2A211B; --ink-2:#5C4F45; --ink-3:#8A7C70;
+  --line:#EADFD2; --brand:#D9572B; --brand-ink:#FFFFFF; --brand-soft:#FCE6DA;
+  --green:#2F7D5B; --green-soft:#E1F1E8; --gold:#B7841F; --gold-soft:#FBF0D6;
+  --radius:16px; --btn-h:56px; --fs:18px;
+  --shadow:0 1px 2px rgba(60,40,20,.06),0 4px 14px rgba(60,40,20,.06);
+}
+html.big{ --fs:21px; --btn-h:64px; }
+*{box-sizing:border-box}
+html{font-size:var(--fs); -webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  line-height:1.6; word-break:keep-all; overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+a{color:var(--brand)}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,248,238,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;text-decoration:none;color:var(--ink)}
+.logo i{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--brand);color:#fff;font-style:normal;font-size:.8rem;font-weight:800}
+.textbtn{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:.85rem;cursor:pointer}
+.textbtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{padding:24px 0 140px}
+h1{font-size:1.65rem;line-height:1.35;margin:.2em 0 .5em;letter-spacing:-.01em}
+h2{font-size:1.3rem;line-height:1.4;margin:1.2em 0 .5em}
+h3{font-size:1.08rem;margin:0 0 .3em}
+p{margin:.4em 0 .8em}
+.muted{color:var(--ink-2)}
+.small{font-size:.86rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin:14px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:var(--btn-h);padding:12px 20px;border-radius:14px;border:0;
+  background:var(--brand);color:var(--brand-ink);font-weight:800;font-size:1.05rem;cursor:pointer;text-decoration:none;transition:transform .05s}
+.btn:active{transform:scale(.99)}
+.btn.secondary{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn.ghost{background:transparent;color:var(--ink-2);min-height:48px;font-weight:600;text-decoration:underline}
+.btn[disabled]{background:#D8CEC4;color:#fff;cursor:not-allowed}
+.btn + .btn{margin-top:10px}
+.stack > * + *{margin-top:10px}
+.eyebrow{display:inline-block;font-size:.8rem;font-weight:800;color:var(--brand);background:var(--brand-soft);padding:4px 12px;border-radius:99px}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--gold-soft);color:var(--gold)}
+.badge.green{background:var(--green-soft);color:var(--green)}
+.hero{padding:12px 0 4px}
+.hero p.lead{font-size:1.1rem;color:var(--ink-2)}
+.samples{display:grid;gap:12px;margin:18px 0}
+.sample{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.sample .tag{font-size:.8rem;font-weight:800;color:var(--ink-3)}
+.sample blockquote{margin:6px 0 0;font-size:.95rem;color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0;text-align:center}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;font-size:.85rem;font-weight:700}
+.steps b{display:block;font-size:1.4rem}
+.progress-dots{display:flex;gap:8px;margin:6px 0 18px}
+.progress-dots span{flex:1;height:8px;border-radius:99px;background:var(--line)}
+.progress-dots span.on{background:var(--brand)}
+.choice{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:14px 18px;margin:0 0 12px;border-radius:var(--radius);
+  border:2px solid var(--line);background:var(--card);text-align:left;cursor:pointer;font-size:1.05rem;font-weight:700}
+.choice .ico{font-size:1.6rem;line-height:1}
+.choice .sub{display:block;font-weight:500;font-size:.85rem;color:var(--ink-2)}
+.choice[aria-pressed="true"],.choice[aria-checked="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.choice .check{margin-left:auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:.9rem;color:#fff}
+.choice[aria-pressed="true"] .check,.choice[aria-checked="true"] .check{background:var(--brand);border-color:var(--brand)}
+.row{display:flex;gap:10px}
+.row > *{flex:1}
+.row .btn + .btn{margin-top:0}
+.ch-card h3{font-size:1.2rem}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem;color:var(--ink-2);margin:8px 0 14px}
+.meta b{color:var(--ink)}
+.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .4s}
+.bar.green i{background:var(--green)}
+.mission-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mission-head .day{font-weight:800;color:var(--brand);white-space:nowrap}
+.mission-text{font-size:1.2rem;font-weight:800;line-height:1.45;margin:6px 0 4px}
+.prompt-box{position:relative;background:#FFFCF6;border:2px dashed #E3C9AE;border-radius:14px;padding:16px 16px 12px;margin:14px 0}
+.prompt-box .label{position:absolute;top:-13px;left:14px;background:var(--bg);padding:0 8px;font-size:.82rem;font-weight:800;color:var(--ink-2)}
+.prompt-box pre{white-space:pre-wrap;margin:0 0 12px;font:inherit;font-size:1rem}
+.copybtn{min-height:52px;padding:0 20px;border-radius:12px;border:0;background:var(--ink);color:#fff;font-weight:800;cursor:pointer;width:100%}
+.tip{background:var(--gold-soft);border-radius:12px;padding:12px 14px;font-size:.92rem;margin:12px 0}
+.help{background:var(--green-soft);border-radius:12px;padding:14px 16px;font-size:.92rem}
+.help ol{margin:6px 0 0;padding-left:1.3em}
+.cohort-line{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;font-weight:700;color:var(--ink-2)}
+textarea{width:100%;min-height:220px;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:#fff;resize:vertical;line-height:1.7}
+textarea:focus,.choice:focus-visible,.btn:focus-visible,button:focus-visible{outline:3px solid #F2A77F;outline-offset:2px}
+.fontsize{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin:6px 0}
+.fontsize button{min-width:52px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+.upload{display:flex;align-items:center;justify-content:center;gap:10px;min-height:var(--btn-h);border:2px dashed var(--line);border-radius:14px;background:#fff;cursor:pointer;font-weight:700;color:var(--ink-2)}
+.upload input{display:none}
+.preview{position:relative;margin-top:12px}
+.preview img{width:100%;border-radius:14px;display:block}
+.preview button{position:absolute;top:8px;right:8px;min-height:40px;padding:0 12px;border-radius:10px;border:0;background:rgba(0,0,0,.65);color:#fff;font-weight:700;cursor:pointer}
+.coach{display:flex;gap:12px;align-items:flex-start}
+.coach .av{flex:none;width:52px;height:52px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:1.5rem}
+.bubble{background:var(--card);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:16px 18px;box-shadow:var(--shadow);flex:1}
+.bubble h3{font-size:.92rem;color:var(--ink-2);margin-bottom:4px}
+.bubble + .bubble{margin-top:10px}
+.coach-col{flex:1}
+.typing span{display:inline-block;width:9px;height:9px;margin:0 3px;border-radius:50%;background:var(--ink-3);animation:b 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);text-align:left;padding:0;cursor:pointer;display:flex;flex-direction:column}
+.pcard img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.pcard .body{padding:12px 14px}
+.pcard .d{font-size:.78rem;font-weight:800;color:var(--brand)}
+.pcard .t{font-weight:800;font-size:.95rem;line-height:1.4;margin:2px 0 4px}
+.pcard .x{font-size:.82rem;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pcard.empty{border-style:dashed;box-shadow:none;align-items:center;justify-content:center;min-height:150px;color:var(--ink-3);font-weight:700;cursor:default}
+.detail-text{white-space:pre-wrap;font-size:1.02rem}
+.big-num{font-size:2.6rem;font-weight:900;line-height:1.1}
+.big-num small{font-size:1.1rem;color:var(--ink-2);font-weight:700}
+.members{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.member{text-align:center;font-size:.72rem;color:var(--ink-2)}
+.member .face{position:relative;width:48px;height:48px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1rem;background:#EFE6DC;color:var(--ink-3)}
+.member.done .face{background:var(--green-soft);color:var(--green)}
+.member.me .face{outline:3px solid var(--brand);outline-offset:1px}
+.member.done .face::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;font-size:.7rem;display:grid;place-items:center;border:2px solid #fff}
+.cheers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cheer{min-height:72px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:1.6rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cheer small{font-size:.8rem;font-weight:800;color:var(--ink-2)}
+.cheer.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.12)}}
+.feed{list-style:none;padding:0;margin:0}
+.feed li{padding:12px 0;border-top:1px solid var(--line);font-size:.92rem}
+.feed li:first-child{border-top:0}
+.stake{position:relative}
+.field{display:block;margin:14px 0}
+.field span{display:block;font-weight:700;margin-bottom:6px}
+.field input{width:100%;font:inherit;font-size:1.05rem;padding:12px;border:2px solid #d8cdbd;border-radius:12px;box-sizing:border-box;background:#fff}
+.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;cursor:pointer}
+.check input{margin-top:4px;width:22px;height:22px;flex:none}
+.err{color:#B42318;font-weight:700;min-height:1.4em;margin:6px 0}
+.sum-list{padding-left:1.1em;margin:8px 0}
+.sum-list li{margin:8px 0}
+.policy{line-height:1.6;margin-top:10px}
+details summary{cursor:pointer;font-weight:700;margin-top:12px}
+.btn.kakao{background:#FEE500;color:#191919;border-color:#FEE500}
+.stake .amt{font-size:1.25rem;font-weight:900}
+.rule{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}
+.rule td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.rule td:first-child{font-weight:800;white-space:nowrap}
+.notice{font-size:.85rem;color:var(--ink-2);background:#F4EEE6;border-radius:12px;padding:12px 14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding:0 6px}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68px;text-decoration:none;color:var(--ink-3);font-size:.8rem;font-weight:700}
+nav.tabs a .i{font-size:1.4rem;line-height:1.2}
+nav.tabs a[aria-current="page"]{color:var(--brand)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:14px;font-weight:700;
+  opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100% - 40px);text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-bg{position:fixed;inset:0;background:rgba(30,20,10,.45);display:grid;place-items:center;z-index:60;padding:20px}
+.modal{background:#fff;border-radius:18px;padding:24px;max-width:420px;width:100%}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.9rem;margin:0}
+dl.kv dt{color:var(--ink-2)} dl.kv dd{margin:0;font-weight:700}
+.center{text-align:center}
+.done-box{text-align:center;padding:26px 20px}
+.done-box .em{font-size:3rem}
+/* ---- v2 추가 ---- */
+#app:focus{outline:none}
+.promise{display:grid;gap:10px;margin:18px 0}
+.promise div{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.promise b{display:block}
+.promise .ico{font-size:1.5rem;line-height:1.2}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.step-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.step-h .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:900}
+.step-h .n.ok{background:var(--green)}
+.step-h h3{margin:0;font-size:1.08rem}
+.blank{display:block;margin:0 0 12px}
+.blank span{display:block;font-size:.88rem;font-weight:800;color:var(--ink-2);margin-bottom:4px}
+.blank input,.blank textarea{width:100%;min-height:54px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:1.02rem}
+.blank textarea{min-height:120px;resize:vertical}
+.blank input:focus,.blank textarea:focus{outline:3px solid #F2A77F;outline-offset:1px;border-color:var(--brand)}
+.filled{background:#FFFCF6;border:2px dashed #E3C9AE;border-radius:14px;padding:14px 16px;white-space:pre-wrap;font-size:1rem;margin:8px 0 12px}
+.filled mark{background:var(--brand-soft);color:var(--ink);border-radius:4px;padding:0 3px}
+.filled .empty{color:var(--brand);font-weight:800}
+.appbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.appbtns a{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:800;text-decoration:none;color:var(--ink)}
+.appbtns a.mine{border-color:var(--brand);background:var(--brand-soft)}
+.linkbtn{background:none;border:0;color:var(--ink-2);text-decoration:underline;font-weight:700;min-height:44px;cursor:pointer;padding:0}
+.checks{margin:12px 0 4px}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;cursor:pointer;font-size:.98rem}
+.checks input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--green)}
+.checks label.on{border-color:var(--green);background:var(--green-soft)}
+.checks small{display:block;color:var(--ink-2);font-size:.84rem}
+.report-skill{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:.95rem}
+.report-skill:first-child{border-top:0}
+.report-skill b.no{color:var(--ink-3);font-weight:600}
+.kpi3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.kpi3 div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px}
+.kpi3 b{display:block;font-size:1.5rem;line-height:1.2}
+.kpi3 span{font-size:.78rem;color:var(--ink-2);font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#/"><i>50</i>오공클럽</a>
+    <button class="textbtn" id="bigTextBtn" data-action="toggle-big" aria-pressed="false">가 큰 글씨</button>
+  </div>
+</header>
+<main><div class="wrap" id="app" tabindex="-1"></div></main>
+<nav class="tabs" id="tabs" hidden>
+  <div class="wrap">
+    <a href="#/mission" data-tab="mission"><span class="i">📝</span>오늘 미션</a>
+    <a href="#/portfolio" data-tab="portfolio"><span class="i">🗂️</span>내 결과물</a>
+    <a href="#/cohort" data-tab="cohort"><span class="i">👥</span>우리 기수</a>
+    <a href="#/settings" data-tab="settings"><span class="i">⚙️</span>설정</a>
+  </div>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://js.tosspayments.com/v2/standard"></script>
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js"></script>
+<script>
+/* =========================================================
+   오공클럽 D+1 프로토타입 v2 — 단일 파일 (서버·로그인·결제 없음)
+   v2: 페인포인트 리서치 반영 (fintech_miniapps_docs/01_오공클럽/01_프로토타입_기획서.md)
+     F1 빈칸 채우기 프롬프트   F2 무료 AI 앱 바로가기 + 막혔어요
+     F3 유료 구독 없는 미션    F4 약속금(선택만)   F5 기수 진행률(숫자)
+     F6 AI 답 확인 3가지       F7 '일에 쓰는 AI' 트랙 + 수료 리포트
+   데이터는 이 브라우저의 localStorage에만 저장됩니다.
+   ========================================================= */
+
+/* ---------- 1. 트랙 2종 × 미션 21개 ---------- */
+const M = (title, prompt, tip) => ({ title, promptExample: prompt, tip });
+
+const TRACKS = [
+  {
+    id: "work", emoji: "💼", title: "일에 쓰는 AI 21일", level: "쉬움",
+    output: "이력서 경력 요약 · 업무 메일 · 회의록 · 면접 답변 등 21개",
+    desc: "다시 일하거나 지금 일을 더 잘하고 싶은 분께. 하루 하나씩, 일터에서 바로 쓰는 결과물이 쌓입니다.",
+    skills: [[2, "내 경력 정리"], [6, "업무 메일 쓰기"], [7, "긴 글 요약"], [8, "회의록 정리"], [11, "엑셀 도움받기"], [14, "면접 준비"], [17, "안내문 쓰기"], [21, "AI 활용 포트폴리오"]],
+    missions: [
+      M("AI에게 나를 소개하고 '일 도우미'가 되어 달라고 부탁하기",
+        "안녕하세요. 저는 [나이]세이고 [하는 일 또는 했던 일]을 해 왔습니다.\n앞으로 21일 동안 일에 AI를 쓰는 법을 배우려고 합니다.\n제 일 도우미가 되어 주시고, 오늘 저에게 쉬운 말로 인사 한마디 해 주세요.",
+        "[ ] 칸만 채우세요. 처음이니 AI의 인사를 받는 것만으로 성공입니다."),
+      M("내 경력을 3줄로 정리받기",
+        "저는 [분야]에서 [일한 햇수]년 일했습니다.\n주로 한 일은 [주요 업무]이고, 가장 자랑스러운 일은 [자랑할 성과]입니다.\n이 내용을 이력서 맨 위에 넣을 경력 요약 3줄로 써 주세요. 과장하지 말고 담백하게요.",
+        "숫자가 있으면 넣어 보세요. 예: '불량률을 절반으로'"),
+      M("내가 잘하는 일 5가지 찾기",
+        "제가 일하면서 자주 들은 칭찬은 [들은 칭찬]이고, 남들보다 쉽게 하는 일은 [쉽게 하는 일]입니다.\n이걸 바탕으로 제 강점 5가지를 짧은 제목과 한 줄 설명으로 정리해 주세요.",
+        "AI가 쓴 강점 중 '이건 아닌데' 싶은 건 지우고 내 말로 바꾸세요."),
+      M("1분 자기소개 원고 만들기",
+        "저는 [이름]이고 [분야]에서 [일한 햇수]년 일했습니다. 앞으로 [하고 싶은 일]을 하고 싶습니다.\n면접이나 모임에서 1분 동안 말할 자기소개 원고를 써 주세요. 소리 내어 읽기 편하게요.",
+        "원고를 받으면 꼭 소리 내어 한 번 읽어 보세요. 어색한 부분만 고치면 됩니다."),
+      M("어려운 단어를 쉬운 말로 바꿔 받기",
+        "다음 글에 어려운 단어가 많아요. 중학생도 이해할 수 있게 쉬운 말로 바꿔 주세요.\n[쉽게 바꾸고 싶은 글 붙여넣기]",
+        "회사 공지나 안내문을 붙여 넣어 보세요. 이름·연락처는 지우고 넣으세요."),
+      M("정중한 업무 메일 쓰기",
+        "[받는 사람]에게 [메일 목적]에 대한 메일을 보내려고 합니다.\n꼭 들어갈 내용: [꼭 넣을 내용].\n정중하지만 길지 않은 업무 메일로 써 주세요. 제목도 함께요.",
+        "받는 사람 실명 대신 '거래처 담당자'처럼 써도 됩니다."),
+      M("긴 글을 3줄로 요약받기",
+        "아래 글을 3줄로 요약해 주세요. 마지막 줄에는 '그래서 내가 할 일'을 적어 주세요.\n[요약할 글 붙여넣기]",
+        "뉴스 기사나 공지문을 붙여 넣어 보세요."),
+      M("회의 메모를 회의록으로 정리하기",
+        "오늘 [회의 이름] 회의 메모입니다.\n[회의 메모 붙여넣기]\n이 메모를 '결정된 것 / 할 일(담당자) / 다음 회의' 순서로 회의록을 만들어 주세요.",
+        "메모가 엉성해도 괜찮아요. AI가 순서를 잡아 줍니다."),
+      M("부드럽게 거절하는 메시지 쓰기",
+        "[누구]가 [부탁한 일]을 부탁했는데, [거절 이유] 때문에 어렵습니다.\n관계가 상하지 않게 부드럽게 거절하는 메시지를 써 주세요. 대안도 하나 넣어 주세요.",
+        "말투를 '더 따뜻하게' 또는 '더 짧게'로 다시 부탁해 보세요."),
+      M("이번 주 할 일 표 만들기",
+        "이번 주에 할 일은 [할 일 목록]입니다. 저는 [일할 수 있는 시간]에 일할 수 있어요.\n요일별 할 일 표를 만들어 주세요. 중요한 일을 앞에 배치해 주세요.",
+        "표가 깨져 보이면 'Excel에 붙여 넣기 좋게 다시'라고 부탁하세요."),
+      M("엑셀 함수 물어보기",
+        "엑셀에서 [하고 싶은 계산]을 하고 싶습니다. 데이터는 [어느 칸에 무엇이 있는지]에 있어요.\n쓸 함수와 입력 방법을 순서대로, 아주 쉽게 알려 주세요.",
+        "예: 'B열 합계를 구하고 싶다', 'A2부터 A30까지 평균'"),
+      M("표를 보고 특징 3가지 찾기",
+        "아래는 [어떤 표인지] 입니다.\n[표 내용 붙여넣기]\n이 표에서 눈에 띄는 특징 3가지와, 확인이 필요한 점 1가지를 알려 주세요.",
+        "회사 기밀이나 개인 금융 정보는 넣지 마세요. 숫자를 조금 바꿔도 연습은 됩니다."),
+      M("채용 공고에서 나에게 맞는 점 찾기",
+        "아래 채용 공고를 봐 주세요.\n[채용 공고 붙여넣기]\n제 경력은 [내 경력 한 줄]입니다. 제가 잘 맞는 점 3가지와 보완할 점 1가지를 알려 주세요.",
+        "워크넷·잡코리아 등에서 아무 공고나 하나 골라 연습해도 됩니다."),
+      M("면접 예상 질문과 답변 초안 받기",
+        "[지원하는 일]에 지원합니다. 제 경력은 [내 경력 한 줄]입니다.\n면접에서 나올 질문 5개와, 제 경력에 맞춘 답변 초안을 써 주세요.",
+        "50대 지원자가 자주 받는 질문(체력·적응·연봉)도 넣어 달라고 해 보세요."),
+      M("내 경험을 '문제-행동-결과'로 정리하기",
+        "제가 겪은 일: [있었던 문제]. 제가 한 일: [내가 한 행동]. 결과: [결과].\n이 경험을 면접에서 말하기 좋게 '문제-행동-결과' 3단락으로 정리해 주세요.",
+        "결과에 숫자가 있으면 훨씬 설득력 있어요."),
+      M("가게·모임 홍보 문구 3가지 만들기",
+        "[가게 또는 모임 이름]을 알리고 싶어요. 특징은 [특징]이고, 대상은 [알리고 싶은 사람]입니다.\n문자나 단톡방에 올릴 짧은 홍보 문구 3가지를 서로 다른 느낌으로 써 주세요.",
+        "실제로 가족 가게나 동네 모임을 예로 들면 더 재미있어요."),
+      M("모임 안내문 쓰기",
+        "[모임 이름] 안내문을 써야 합니다. 날짜: [날짜], 장소: [장소], 준비물: [준비물].\n단톡방에 올릴 안내문을 보기 좋게 써 주세요. 이모지는 2개만 넣어 주세요.",
+        "날짜·장소가 맞는지는 꼭 직접 다시 확인하세요."),
+      M("계약서·약관 속 어려운 말 풀이받기",
+        "다음 문장의 뜻을 쉽게 풀어 주세요. 그리고 제가 확인해야 할 점도 알려 주세요.\n[어려운 문장 붙여넣기]",
+        "AI 풀이는 참고용이에요. 중요한 계약은 꼭 전문가에게 확인하세요."),
+      M("발표 자료 목차 짜기",
+        "[발표 주제]로 [발표 시간]분 발표를 합니다. 듣는 사람은 [듣는 사람]입니다.\n발표 자료 목차를 5~7장으로 짜 주시고, 장마다 넣을 핵심 한 줄도 적어 주세요.",
+        "목차를 받으면 '3장으로 줄여 줘'처럼 길이를 조절해 보세요."),
+      M("퇴직 후 해 볼 만한 일 3가지 탐색하기",
+        "저는 [분야]에서 [일한 햇수]년 일했고, [좋아하는 것]을 좋아합니다. 하루 [일하고 싶은 시간]시간 정도 일하고 싶어요.\n제 경험을 살릴 수 있는 일 3가지와, 각각 시작하려면 필요한 준비를 알려 주세요.",
+        "AI가 말한 자격증·교육은 이름과 기관을 고용24 등에서 직접 확인하세요."),
+      M("21일 결과로 'AI 활용 소개글' 쓰기",
+        "저는 21일 동안 AI로 [해 본 일들]을 해 봤습니다. 가장 도움이 된 건 [가장 도움 된 것]입니다.\n이 경험을 이력서나 자기소개에 넣을 'AI 활용 능력' 소개 3줄로 써 주세요.",
+        "축하합니다! 이 소개글이 수료 리포트 맨 위에 들어갑니다.")
+    ]
+  },
+  {
+    id: "autobio", emoji: "📖", title: "AI 자서전 21일", level: "쉬움",
+    output: "내 인생 이야기 21편 + 자서전 서문",
+    desc: "매일 기억 하나를 빈칸에 적으면, AI가 다듬은 한 문단이 돌아옵니다. 21일 뒤엔 자녀에게 보여 줄 자서전 초고가 생겨요.",
+    skills: [[1, "AI와 대화 시작하기"], [3, "기억을 글로 다듬기"], [8, "말투 바꿔 달라고 하기"], [13, "다시 부탁하기"], [16, "단락 나누기"], [21, "서문 완성"]],
+    missions: [
+      M("AI에게 인사하고, 자서전 첫머리에 들어갈 자기소개 3줄 받기",
+        "안녕하세요. 저는 [나이]세 [이름]입니다. 앞으로 제 자서전 쓰기를 도와주세요.\n저는 [하는 일]을 해 왔고, 좋아하는 것은 [취미]입니다.\n이 내용으로 자서전 첫머리에 들어갈 자기소개를 따뜻한 말투로 3줄 써 주세요.",
+        "빈칸만 내 이야기로 채우면 됩니다. 나머지 문장은 저희가 준비했어요."),
+      M("내가 태어난 곳과 그때 우리 집 이야기를 한 문단으로 받기",
+        "저는 [연도]년 [지역]에서 태어났습니다. 그때 우리 집은 [식구 수, 집 모양, 분위기]였어요.\n이 이야기를 자서전에 들어갈 한 문단으로 다듬어 주세요. 너무 꾸미지 말고 담백하게요.",
+        "기억이 흐릿해도 괜찮아요. '아마 ~였던 것 같다'라고 써도 AI가 자연스럽게 다듬어 줍니다."),
+      M("어린 시절 살던 동네를 AI에게 설명하고, 한 문단으로 다듬어 받기",
+        "내가 1975년에 살던 동네는 [동네 이름]이었어요.\n기억나는 것: [골목 모습], [자주 가던 가게], [그때 나던 냄새나 소리].\n이 기억을 수필처럼 한 문단으로 다듬어 주세요.",
+        "냄새·소리·색깔처럼 감각을 하나 넣으면 글이 훨씬 생생해져요."),
+      M("부모님에 대한 기억 한 장면을 글로 남기기",
+        "제 [아버지/어머니]에 대한 기억 하나를 쓰고 싶어요.\n장면: [언제, 어디서, 무슨 일이 있었는지].\n그때 제 마음: [느낀 점].\n이 장면을 한 문단으로 써 주시고, 마지막 문장은 지금의 제가 하는 말로 끝내 주세요.",
+        "긴 사연보다 '짧은 한 장면'이 더 마음을 움직입니다."),
+      M("학창 시절 가장 기억나는 선생님 이야기 쓰기",
+        "학창 시절 [학교 이름]의 [과목] 선생님이 가장 기억에 남아요.\n그분이 해 주신 말이나 행동: [기억나는 것].\n이 이야기를 한 문단으로 써 주세요.",
+        "이름이 기억나지 않으면 '안경 쓰신 국어 선생님'처럼 써도 충분해요."),
+      M("어릴 적 별명과 그 사연을 재미있게 쓰기",
+        "제 어릴 적 별명은 [별명]이었어요. 그렇게 불린 이유는 [사연]입니다.\n이 이야기를 읽는 사람이 웃을 수 있게 한 문단으로 써 주세요.",
+        "AI에게 '조금 더 유머 있게' 또는 '조금 더 차분하게'라고 다시 부탁해 보세요."),
+      M("첫 직장 첫 출근 날을 떠올려 쓰기",
+        "제 첫 직장은 [회사/일터]였고, 첫 출근은 [연도]년이었어요.\n그날 기억: [입었던 옷, 만난 사람, 떨렸던 일].\n이 날을 한 문단으로 생생하게 써 주세요.",
+        "날짜가 정확하지 않아도 괜찮아요. 느낌이 더 중요합니다."),
+      M("내 인생의 노래 한 곡과 얽힌 추억 쓰기",
+        "제 인생의 노래는 [가수]의 [노래 제목]이에요. 이 노래를 들으면 [떠오르는 장면]이 생각나요.\n가사는 넣지 말고, 이 노래와 얽힌 제 추억을 한 문단으로 써 주세요.",
+        "노래 가사 대신 그 노래를 듣던 장소·사람을 적어 보세요."),
+      M("가장 힘들었던 시기와 그걸 버틴 방법 쓰기",
+        "제 인생에서 가장 힘들었던 때는 [시기]였어요. 이유는 [간단히].\n그때 저를 버티게 한 것은 [사람/습관/생각]이었습니다.\n이 이야기를 담담하게 한 문단으로 써 주세요.",
+        "쓰기 불편한 부분은 빼도 됩니다. 내가 꺼내고 싶은 만큼만 쓰세요."),
+      M("소중한 사람과의 첫 만남 이야기 쓰기",
+        "[배우자/친구/소중한 사람]을 처음 만난 건 [언제, 어디서]였어요.\n첫인상은 [느낌]이었습니다.\n이 첫 만남을 한 문단으로 따뜻하게 써 주세요.",
+        "대화 한 줄을 넣어 보세요. \"그때 그 사람이 ~라고 했어요\"처럼요."),
+      M("자녀나 후배에게 물려주고 싶은 습관 하나 쓰기",
+        "제가 [자녀/후배]에게 꼭 물려주고 싶은 습관은 [습관]이에요.\n이 습관이 제 삶에서 도움이 된 일: [경험].\n이걸 편지처럼 한 문단으로 써 주세요.",
+        "\"너도 해 보렴\" 같은 말투로 바꿔 달라고 해 보세요."),
+      M("내 인생에서 가장 잘한 결정 쓰기",
+        "제 인생에서 가장 잘한 결정은 [결정]이었어요. 그때 [고민했던 점]이 있었지만 [이유]로 결정했어요.\n이 이야기를 한 문단으로 써 주세요.",
+        "결과보다 '결정하던 순간의 마음'을 적으면 더 좋아요."),
+      M("아쉬운 일 하나와 지금이라면 어떻게 할지 쓰기",
+        "지금 돌아보면 아쉬운 일은 [일]이에요.\n지금의 저라면 [다르게 할 행동]을 했을 것 같아요.\n자책하지 않는 따뜻한 말투로 한 문단 써 주세요.",
+        "AI에게 '나를 위로하는 문장 한 줄도 붙여 줘'라고 부탁해 보세요."),
+      M("내가 사랑한 음식과 그 사연 쓰기",
+        "제가 가장 좋아하는 음식은 [음식]이에요. 처음 먹은 건 [언제, 누구와]였고, [사연]이 있어요.\n이 이야기를 맛이 느껴지게 한 문단으로 써 주세요.",
+        "냄새와 맛을 구체적으로 적어 주면 AI 글도 맛있어져요."),
+      M("옛날 사진 한 장 속 이야기 쓰기",
+        "제가 가진 사진 한 장을 설명할게요.\n사진 속: [누가, 어디서, 무엇을 하고 있는지]. 찍은 때: [연도].\n이 사진에 얽힌 이야기를 한 문단으로 써 주세요.",
+        "오늘은 결과물 올리기에서 그 사진도 함께 올려 보세요."),
+      M("일하며 배운 교훈 3가지 정리하기",
+        "저는 [분야]에서 [년수]년 일했습니다.\n일하면서 배운 것: [교훈1], [교훈2], [교훈3].\n이 교훈을 후배에게 들려주는 글로 3단락 써 주세요. 단락마다 짧은 제목을 붙여 주세요.",
+        "교훈마다 실제 있었던 일 하나씩을 덧붙이면 훨씬 설득력이 생겨요."),
+      M("50대가 되어 달라진 생각 쓰기",
+        "20~30대에는 [예전 생각]이라고 믿었는데, 50대가 된 지금은 [지금 생각]이라고 생각해요.\n그렇게 바뀐 계기는 [계기]입니다. 이걸 한 문단으로 써 주세요.",
+        "솔직할수록 좋은 글이 됩니다."),
+      M("10년 뒤의 나에게 편지 쓰기",
+        "10년 뒤 [나이]세가 된 저에게 편지를 쓰고 싶어요.\n지금 제 바람: [바람]. 꼭 지켰으면 하는 것: [약속].\n다정한 말투로 짧은 편지를 써 주세요.",
+        "편지는 결과물 카드로 남겨 두었다가 나중에 다시 꺼내 보세요."),
+      M("지금까지 쓴 글로 자서전 목차 만들기",
+        "제가 지금까지 쓴 자서전 글의 주제는 이렇습니다: [주제들을 쉼표로 나열].\n이 글들을 시간 순서대로 묶어서 4~5개 장(章)으로 된 목차를 만들어 주세요.",
+        "포트폴리오 화면에서 그동안의 제목을 보며 적으면 쉬워요."),
+      M("자서전 제목 후보 5개 받고 하나 고르기",
+        "제 자서전의 핵심 이야기는 [한 줄 요약]입니다.\n자서전 제목 후보를 5개 추천해 주시고, 각각 왜 어울리는지 한 줄씩 설명해 주세요.",
+        "마음에 드는 제목을 골라 결과물에 '최종 제목'으로 적어 두세요."),
+      M("자서전 서문을 쓰고 21일 완주하기",
+        "제가 21일 동안 자서전을 쓰며 느낀 점은 [느낀 점]입니다.\n이 자서전을 [누구]에게 보여 주고 싶어요.\n자서전 맨 앞에 들어갈 서문을 반 페이지 분량으로 써 주세요.",
+        "축하합니다! 오늘 글이 자서전의 첫 페이지가 됩니다.")
+    ]
+  }
+];
+
+const AI_APPS = [
+  ["chatgpt", "ChatGPT", "https://chatgpt.com/"],
+  ["gemini", "Gemini", "https://gemini.google.com/"]
+];
+const PURPOSES = [
+  ["work", "💼", "일에 쓰고 싶어요", "이력서, 업무 메일, 다시 일하기 준비"],
+  ["record", "📖", "내 이야기를 남기고 싶어요", "자서전, 가족에게 남길 글"]
+];
+const APP_CHOICES = [
+  ["chatgpt", "💬", "ChatGPT가 있어요", "무료 버전으로 충분해요"],
+  ["gemini", "✨", "Gemini가 있어요", "무료 버전으로 충분해요"],
+  ["other", "📱", "다른 AI 앱을 써요", "어떤 앱이든 붙여넣기만 되면 돼요"],
+  ["none", "🌱", "아직 없어요", "설치 없이 인터넷 창에서 바로 쓸 수 있어요"]
+];
+const STAKES = [
+  [0, "0원", "부담 없이 해 볼래요", "환급 없이 무료로 참여해요"],
+  [10000, "10,000원", "1만원 걸고 할래요", "18일 이상 하면 그대로 돌려받아요"],
+  [30000, "30,000원", "3만원 걸고 확실히 할래요", "18일 이상 하면 그대로 돌려받아요"]
+];
+const COACH_LINES = [
+  "오늘도 해내셨어요. 빈칸을 채운 그 몇 줄이 바로 AI에게 '잘 시키는 법'입니다.",
+  "AI 답을 그대로 믿지 않고 확인하신 것, 그게 제일 중요한 습관이에요.",
+  "내 말로 한 번 더 고치면 결과물이 훨씬 '내 것'이 됩니다.",
+  "어제보다 빨라지셨죠? 반복이 실력입니다.",
+  "막혔던 곳이 있었다면 그것도 기록이에요. 내일은 더 쉬워집니다."
+];
+const COHORT_NAME = "오공클럽 1기 · 12월반";
+const COHORT_SIZE = 20;
+// 토스페이먼츠 테스트 클라이언트 키 (공개해도 되는 키). 시크릿 키는 서버(api/)에서만 사용.
+const TOSS_CLIENT_KEY = "test_ck_c19EVxCjZaFVrdisW596B09f69gN6aS4qN";
+
+/* ---------- 1-1. 약속금 결제 (토스페이먼츠 위젯 SDK v2) ---------- */
+function randomId() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+function pageUrl(query) { return location.origin + location.pathname + "?" + query; }
+async function startStakePayment(trackId, amount) {
+  const customerKey = store.get("customerKey", null) || randomId();
+  store.set("customerKey", customerKey);
+  // 금액을 orderId에 넣어 두고, 서버 승인 때 금액이 맞는지 한 번 더 확인합니다.
+  const orderId = "ogong_" + amount + "_" + randomId().replace(/-/g, "").slice(0, 16);
+  store.set("pendingStake", { trackId, amount, orderId, at: new Date().toISOString() });
+  const payment = TossPayments(TOSS_CLIENT_KEY).payment({ customerKey });
+  await payment.requestPayment({
+    method: "CARD",
+    amount: { currency: "KRW", value: amount },
+    orderId,
+    orderName: "오공클럽 약속금",
+    successUrl: pageUrl("pay=success"),
+    failUrl: pageUrl("pay=fail")
+  });
+}
+async function handlePaymentReturn() {
+  const q = new URLSearchParams(location.search);
+  const pay = q.get("pay"); if (!pay) return;
+  history.replaceState(null, "", location.pathname + location.hash);
+  const pending = store.get("pendingStake", null);
+  if (pay === "fail" || !pending) {
+    if (pay === "fail") toast("결제가 완료되지 않았어요. 다시 시도해 주세요.");
+    store.set("pendingStake", null);
+    return go("#/stake/" + (pending ? pending.trackId : "") );
+  }
+  try {
+    const res = await fetch("/api/payments/confirm", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ paymentKey: q.get("paymentKey"), orderId: q.get("orderId"), amount: Number(q.get("amount")) })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.status !== "DONE") throw new Error(data.message || "승인 실패");
+    store.set("enrollment", { trackId: pending.trackId, startedAt: new Date().toISOString(), stakeKrw: pending.amount, orderId: data.orderId, paymentKey: data.paymentKey });
+    store.set("stakePick", pending.amount);
+    store.set("submissions", []); store.set("draft", null); store.set("skipDay", false);
+    store.set("pendingStake", null);
+    logEvent("start", { track: pending.trackId, stake: pending.amount, paid: true });
+    toast("약속금 결제가 끝났어요. 오늘부터 시작해요!");
+    go("#/mission");
+  } catch (err) {
+    toast("결제 승인에 실패했어요: " + err.message);
+    go("#/stake/" + pending.trackId);
+  }
+}
+
+/* ---------- 2. 저장소 ---------- */
+const mem = {};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("ogong2." + k); return v == null ? d : JSON.parse(v); } catch (e) { return k in mem ? mem[k] : d; } },
+  set(k, v) { try { localStorage.setItem("ogong2." + k, JSON.stringify(v)); } catch (e) { mem[k] = v; } },
+  clear() { try { Object.keys(localStorage).filter(k => k.startsWith("ogong2.")).forEach(k => localStorage.removeItem(k)); } catch (e) {} for (const k in mem) delete mem[k]; }
+};
+function logEvent(type, data) {
+  const ev = store.get("events", []);
+  ev.push({ type, data: data || null, at: new Date().toISOString() });
+  store.set("events", ev.slice(-300));
+}
+
+/* ---------- 3. 유틸 ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const app = $("#app");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const won = n => n.toLocaleString("ko-KR") + "원";
+const dayKey = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+let toastTimer;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200); }
+function go(h) { if (location.hash === h) render(); else location.hash = h; }
+
+const getProfile = () => store.get("profile", {});
+const getEnroll = () => store.get("enrollment", null);
+const getSubs = () => store.get("submissions", []);
+const getTrack = id => TRACKS.find(t => t.id === id);
+
+/* ---------- 포인트 (자체 포인트, 테스트용 · 기기 저장) ---------- */
+const SIGNUP_POINTS = 50000;
+const getPoints = () => store.get("points", 0);
+function addPoints(delta, type, extra) {
+  store.set("points", getPoints() + delta);
+  const log = store.get("pointLog", []);
+  log.push({ type, amount: delta, at: new Date().toISOString(), ...(extra || {}) });
+  store.set("pointLog", log.slice(-100));
+}
+// 21일을 끝내면(또는 시험용 정산이면) 달성률만큼 포인트로 돌려받습니다. 한 번만 실행됩니다.
+function settlePointStake(force) {
+  const p = progress();
+  if (!p || p.en.paidWith !== "points" || p.en.settled) return false;
+  if (!p.finished && !force) return false;
+  const refund = refundOf(p.en.stakeKrw, p.done);
+  store.set("enrollment", { ...p.en, settled: true, refundP: refund, settledAt: new Date().toISOString() });
+  addPoints(refund, refund > 0 ? "refund" : "forfeit", { trackId: p.en.trackId });
+  logEvent("settle", { done: p.done, refund });
+  return true;
+}
+const POINT_LABEL = { grant: "가입 포인트", stake: "약속금 내기", refund: "약속금 돌려받기", forfeit: "돌려받지 않음" };
+function pointCardHtml() {
+  const en = getEnroll();
+  const rows = store.get("pointLog", []).slice(-5).reverse()
+    .map(l => `<div class="small">${POINT_LABEL[l.type] || l.type} <b>${l.amount > 0 ? "+" : ""}${l.amount.toLocaleString()}P</b></div>`).join("")
+    || `<p class="small muted">아직 내역이 없어요.</p>`;
+  const settle = en && en.paidWith === "points" && !en.settled
+    ? `<button class="btn ghost" data-action="settle-test">시험용: 지금까지 기준으로 약속금 정산</button>` : "";
+  return `<div class="card"><h3>내 포인트</h3>
+    <p><b style="font-size:1.4rem">${getPoints().toLocaleString()}P</b></p>
+    <p class="small muted">가입 때 받은 테스트 포인트예요. 실제 돈과 바뀌지 않아요.</p>
+    ${rows}${settle}</div>`;
+}
+
+function progress() {
+  const en = getEnroll(); if (!en) return null;
+  const tr = getTrack(en.trackId); const subs = getSubs();
+  const done = subs.length; const last = subs[subs.length - 1];
+  const doneToday = !!last && dayKey(new Date(last.at)) === dayKey(new Date()) && !store.get("skipDay", false);
+  const finished = done >= 21;
+  const day = finished ? 21 : (doneToday ? done : done + 1);
+  return { en, tr, subs, done, doneToday, finished, day, pct: Math.round(done / 21 * 100) };
+}
+function refundOf(stake, done) {
+  if (!stake) return 0;
+  const r = done / 21;
+  if (r >= 0.85) return stake;
+  if (r >= 0.6) return Math.floor(stake * done / 21);
+  return 0;
+}
+function cohortDone(day) { return Math.min(COHORT_SIZE, 11 + (day * 7) % 6); }
+
+/* 빈칸 파싱: [ ] 안의 글자가 빈칸 이름 */
+function blanksOf(prompt) {
+  const out = []; const re = /\[([^\]]+)\]/g; let m;
+  while ((m = re.exec(prompt))) if (!out.includes(m[1])) out.push(m[1]);
+  return out;
+}
+const isLong = name => /붙여넣기/.test(name);
+function fillPrompt(prompt, filled, mark) {
+  return prompt.replace(/\[([^\]]+)\]/g, (_, k) => {
+    const v = (filled[k] || "").trim();
+    if (!mark) return v || "[" + k + "]";
+    return v ? "<mark>" + esc(v) + "</mark>" : '<span class="empty">[' + esc(k) + ']</span>';
+  });
+}
+
+/* ---------- 4. 화면 ---------- */
+const views = {
+  signup() {
+    const acc = store.get("account", null);
+    if (acc) return `<h1>${acc.nickname}님, 가입이 되어 있어요</h1>
+      <p class="muted">기록은 이 기기에만 저장돼요.</p>
+      <a class="btn" href="#/tracks">트랙 고르기</a>`;
+    return `
+    <span class="eyebrow">회원가입 · 1분</span>
+    <h1>오공클럽에 오신 걸 환영해요</h1>
+    <p class="muted">카카오 계정으로 간편하게 시작해요.</p>
+    <div class="card">
+      <h3>개인정보, 이렇게 써요</h3>
+      <ul class="sum-list">
+        <li><b>받는 것</b> 카카오 닉네임과 회원 번호, 미션 답변과 확인 기록</li>
+        <li><b>쓰는 곳</b> 기수 진행률과 수료 리포트 만들기</li>
+        <li><b>보관</b> 탈퇴하면 바로 지워요. 결제 기록만 법정 기간(5년) 보관해요.</li>
+        <li><b>남에게</b> 팔지 않고 광고에 쓰지 않아요.</li>
+      </ul>
+      <details>
+        <summary>전체 방침 보기</summary>
+        <div class="policy small muted">
+          <p><b>1. 수집 항목</b>: 닉네임(필수), 미션 답변과 확인 체크 기록(필수). 결제할 때는 토스페이먼츠가 결제 정보를 처리해요. 저희는 카드번호를 보지 않아요.</p>
+          <p><b>2. 이용 목적</b>: 회원 식별, 기수 진행률과 수료 리포트 제공, 약속금 환급 계산.</p>
+          <p><b>3. 보유·파기</b>: 탈퇴하거나 설정 &gt; 기록 삭제를 하면 바로 지워요. 전자상거래법에 따른 결제 기록은 5년 보관 후 지워요.</p>
+          <p><b>4. 제3자 제공</b>: 제공하지 않아요. 결제 처리는 토스페이먼츠에 맡겨요(처리위탁).</p>
+          <p><b>5. 내 권리</b>: 언제든 내 정보를 보거나 고치거나 지울 수 있어요. 문의는 앱 설정 화면에서 해 주세요.</p>
+          <p><b>시행일</b>: 2026년 12월 16일 · 방침 버전 v1</p>
+        </div>
+      </details>
+    </div>
+    <div class="card">
+      <label class="check"><input type="checkbox" id="agreeBox">
+        <span><b>(필수)</b> 개인정보 처리방침을 읽었고 동의해요</span></label>
+      <label class="check"><input type="checkbox" id="newsBox">
+        <span><b>(선택)</b> 수료 리포트 소식 받기</span></label>
+    </div>
+    <p class="err" id="signupErr" role="alert"></p>
+    <button class="btn kakao" data-action="kakao-login" id="kakaoBtn">카카오로 시작하기</button>
+    <p class="small muted center">카카오 계정으로 로그인해요. 비밀번호는 저희가 받지 않아요.</p>`;
+  },
+  landing() {
+    const p = progress();
+    return `
+    <section class="hero">
+      <span class="eyebrow">50대 · 21일 · 하루 5분</span>
+      <h1>빈칸만 채우면,<br>AI로 결과물 하나</h1>
+      <p class="lead">무엇을 시킬지 고민하지 마세요. 오늘 할 일과 문장은 저희가 준비합니다.</p>
+    </section>
+    <div class="promise">
+      <div><span class="ico">✍️</span><span><b>방법 몰라도</b><span class="muted small">문장 속 빈칸만 채우면 AI에게 보낼 말이 완성돼요.</span></span></div>
+      <div><span class="ico">💰</span><span><b>돈 더 들이지 않아도</b><span class="muted small">ChatGPT·Gemini 무료 버전으로 모든 미션을 할 수 있어요.</span></span></div>
+      <div><span class="ico">🤝</span><span><b>혼자가 아니어도</b><span class="muted small">같은 기수와 함께, 약속금을 걸면 끝까지 갑니다.</span></span></div>
+    </div>
+    <div class="samples">
+      <div class="sample"><span class="tag">💼 일에 쓰는 AI · Day 2</span><blockquote>"품질관리 27년, 불량률을 절반으로 줄인 현장형 관리자입니다…"</blockquote></div>
+      <div class="sample"><span class="tag">📖 AI 자서전 · Day 3</span><blockquote>"1975년, 연탄 냄새가 골목을 채우던 겨울 아침이면…"</blockquote></div>
+    </div>
+    <div class="stack">
+      ${p ? `<a class="btn" href="#/mission">오늘 미션 이어서 하기</a>` : `<a class="btn" href="${store.get("account", null) ? "#/q/1" : "#/signup"}">시작하기 (1분)</a>`}
+    </div>
+    <p class="muted small center" style="margin-top:14px">프로토타입입니다. 결제는 되지 않고, 기록은 이 기기에만 저장돼요.</p>`;
+  },
+
+  q(n) {
+    const pr = getProfile();
+    const list = n === "1" ? PURPOSES : APP_CHOICES;
+    const key = n === "1" ? "purpose" : "aiApp";
+    const title = n === "1" ? "AI를 어디에 쓰고 싶으세요?" : "어떤 AI 앱이 있으세요?";
+    return `
+    <div class="progress-dots"><span class="on"></span><span class="${n === "2" ? "on" : ""}"></span></div>
+    <h1>${title}</h1>
+    ${n === "2" ? `<p class="muted">없어도 괜찮아요. 오늘 미션에서 바로 열 수 있게 연결해 드려요.</p>` : ""}
+    <div role="radiogroup">
+      ${list.map(([v, ico, t, sub]) => `<button class="choice" role="radio" aria-checked="${pr[key] === v}" data-action="pick" data-key="${key}" data-val="${v}" data-next="${n === "1" ? "#/q/2" : "#/tracks"}">
+        <span class="ico">${ico}</span><span>${t}<span class="sub">${sub}</span></span><span class="check">✓</span></button>`).join("")}
+    </div>`;
+  },
+
+  tracks() {
+    const pr = getProfile();
+    const order = pr.purpose === "record" ? ["autobio", "work"] : ["work", "autobio"];
+    return `
+    <h1>21일 트랙을 골라 주세요</h1>
+    <p class="muted">하루 미션 하나, 5분이면 충분해요. 모든 미션은 무료 AI로 할 수 있어요.</p>
+    ${order.map((id, i) => { const t = getTrack(id); return `
+      <div class="card ch-card">
+        ${i === 0 ? `<span class="badge green">추천</span>` : ""}
+        <h3 style="margin-top:6px">${t.emoji} ${t.title}</h3>
+        <p class="muted">${t.desc}</p>
+        <div class="meta"><span>난이도 <b>${t.level}</b></span><span>21일 뒤 <b>${t.output}</b></span></div>
+        <button class="btn${i ? " secondary" : ""}" data-action="choose-track" data-id="${id}">이 트랙으로 할래요</button>
+      </div>`; }).join("")}`;
+  },
+
+  stake(id) {
+    const t = getTrack(id); const en = getEnroll();
+    const cur = en && en.trackId === id ? en.stakeKrw : null;
+    return `
+    <span class="eyebrow">${t.emoji} ${t.title}</span>
+    <h1>약속금을 걸어 볼까요?</h1>
+    <p class="muted">미리 약속한 사람이 끝까지 갈 확률이 더 높다는 연구가 있어요. 끝까지 하면 그대로 돌려받아요.</p>
+    <div role="radiogroup">
+      ${STAKES.map(([v, amt, t2, sub]) => `<button class="choice stake" role="radio" aria-checked="${cur === v}" data-action="stake" data-val="${v}">
+        <span><span class="amt">${amt}</span><span class="sub">${t2} · ${sub}</span></span><span class="check">✓</span></button>`).join("")}
+    </div>
+    <div class="card">
+      <h3>돌려받는 기준</h3>
+      <table class="rule">
+        <tr><td>18일 이상</td><td>전액 돌려받아요</td></tr>
+        <tr><td>13~17일</td><td>한 날짜만큼 나눠서 돌려받아요 (예: 15일 → 1만원 중 7,142원)</td></tr>
+        <tr><td>12일 이하</td><td>돌려받지 않아요</td></tr>
+      </table>
+      <p class="notice">포인트로 내면 21일 뒤 달성률만큼 포인트로 돌려받아요. 카드 테스트 결제는 실제 돈이 빠지지 않아요.</p>
+    </div>
+    <p class="small muted">내 포인트 <b>${getPoints().toLocaleString()}P</b></p>
+    <button class="btn" data-action="start-points" id="startPointsBtn" ${cur ? "" : "hidden"} ${!cur || getPoints() < cur ? "disabled" : ""}>포인트 ${won(cur || 0)} 내고 시작하기</button>
+    <button class="btn ${cur ? "secondary" : ""}" data-action="start" ${cur === null ? "disabled" : ""} id="startBtn">${cur ? "카드 테스트 결제로 시작하기" : "이 약속으로 시작하기"}</button>`;
+  },
+
+  mission() {
+    const p = progress();
+    if (!p) return `<h1>먼저 트랙을 골라 주세요</h1><a class="btn" href="#/tracks">트랙 고르기</a>`;
+    if (p.finished) return `<div class="done-box"><div class="em">🎓</div><h1>21일 완주!</h1><p class="muted">수료 리포트가 준비됐어요.</p></div><a class="btn" href="#/report">수료 리포트 보기</a>`;
+    if (p.doneToday) return views.doneToday(p);
+    const m = p.tr.missions[p.day - 1];
+    const draft = store.get("draft", null) || { day: p.day, filled: {}, answer: "", checks: [false, false, false], copied: false };
+    if (draft.day !== p.day) Object.assign(draft, { day: p.day, filled: {}, answer: "", checks: [false, false, false], copied: false });
+    store.set("draft", draft);
+    const blanks = blanksOf(m.promptExample);
+    const allFilled = blanks.every(b => (draft.filled[b] || "").trim());
+    const pr = getProfile();
+    return `
+    <div class="mission-head"><span class="eyebrow">${p.tr.emoji} ${p.tr.title}</span><span class="day">Day ${p.day}/21</span></div>
+    <div class="bar" style="margin:12px 0 6px"><i style="width:${p.pct}%"></i></div>
+    <p class="mission-text">${esc(m.title)}</p>
+    <p class="muted small">오늘 ${COHORT_NAME} ${COHORT_SIZE}명 중 ${cohortDone(p.day)}명이 완료했어요.</p>
+
+    <section class="step">
+      <div class="step-h"><span class="n ${allFilled ? "ok" : ""}">1</span><h3>빈칸 채우기</h3></div>
+      ${blanks.map(b => `<label class="blank"><span>${esc(b)}</span>${isLong(b)
+        ? `<textarea data-blank="${esc(b)}" placeholder="여기에 붙여 넣으세요">${esc(draft.filled[b] || "")}</textarea>`
+        : `<input data-blank="${esc(b)}" value="${esc(draft.filled[b] || "")}" autocomplete="off">`}</label>`).join("")}
+      <div class="filled" id="filled">${fillPrompt(m.promptExample, draft.filled, true)}</div>
+      <button class="copybtn" data-action="copy-prompt" ${allFilled ? "" : "disabled"} id="copyBtn">${allFilled ? "완성된 문장 복사하기" : "빈칸을 모두 채우면 복사할 수 있어요"}</button>
+      <div class="tip">💡 ${esc(m.tip)}</div>
+    </section>
+
+    <section class="step">
+      <div class="step-h"><span class="n ${draft.copied ? "ok" : ""}">2</span><h3>AI 앱에 붙여 넣고 보내기</h3></div>
+      <div class="appbtns">
+        ${AI_APPS.map(([id, name, url]) => `<a href="${url}" target="_blank" rel="noopener" class="${pr.aiApp === id ? "mine" : ""}" data-action="open-app" data-app="${id}">${name} 열기</a>`).join("")}
+      </div>
+      <p class="small muted" style="margin:10px 0 0">무료 버전으로 충분해요. ${pr.aiApp === "other" ? "쓰시던 AI 앱에 붙여 넣으셔도 돼요." : ""}</p>
+      <button class="linkbtn" data-action="help">막혔어요 — 붙여 넣는 법 보기</button>
+    </section>
+
+    <section class="step">
+      <div class="step-h"><span class="n">3</span><h3>AI 답 붙여 넣고 확인하기</h3></div>
+      <label class="blank"><span>AI가 준 답 (길게 눌러 복사 → 여기에 붙여넣기)</span>
+        <textarea id="answer" placeholder="AI의 답을 여기에 붙여 넣으세요">${esc(draft.answer)}</textarea></label>
+      <p style="font-weight:800;margin:14px 0 4px">AI 답, 이 3가지만 확인해요</p>
+      <div class="checks">
+        ${[["날짜·숫자가 맞나요?", "연도, 금액, 시간이 내가 쓴 것과 같은지"], ["사람·장소·기관 이름이 맞나요?", "AI가 없는 이름을 지어낼 때가 있어요"], ["내 개인정보를 넣지 않았나요?", "주민번호·계좌·전화번호·회사 기밀"]]
+          .map(([t, s], i) => `<label class="${draft.checks[i] ? "on" : ""}"><input type="checkbox" data-check="${i}" ${draft.checks[i] ? "checked" : ""}><span>${t}<small>${s}</small></span></label>`).join("")}
+      </div>
+      <button class="btn" data-action="submit" id="submitBtn" ${draft.answer.trim() ? "" : "disabled"}>오늘 미션 완료</button>
+    </section>`;
+  },
+
+  doneToday(p) {
+    const s = p.subs[p.subs.length - 1];
+    const line = COACH_LINES[(p.done - 1) % COACH_LINES.length];
+    const ref = refundOf(p.en.stakeKrw, p.done);
+    const next = p.tr.missions[p.done];
+    return `
+    <div class="done-box"><div class="em">🎉</div><h1>Day ${p.done} 완료!</h1></div>
+    <div class="coach"><div class="av">🧑‍🏫</div><div class="bubble"><h3>오공 코치 한마디</h3><span id="nudgeText">${line}</span></div></div>
+    <div class="card">
+      <div class="kpi3">
+        <div><b>${p.done}/21</b><span>내 진행</span></div>
+        <div><b>${cohortDone(p.done)}/${COHORT_SIZE}</b><span>오늘 우리 기수</span></div>
+        <div><b>${s.checks.filter(Boolean).length}/3</b><span>AI 답 확인</span></div>
+      </div>
+      ${p.en.stakeKrw ? `<p class="small muted" style="margin:12px 0 0">약속금 ${won(p.en.stakeKrw)} · 18일을 채우면 전액 돌려받아요. ${p.done < 18 ? `앞으로 <b>${18 - p.done}일</b> 남았어요.` : "<b>전액 환급 확정!</b>"} (지금 끝나면 ${won(ref)})</p>` : ""}
+    </div>
+    ${next ? `<div class="card"><h3>내일 미션 미리 보기</h3><p class="muted" style="margin:0">${esc(next.title)}</p></div>` : ""}
+    <div class="stack">
+      <a class="btn secondary" href="#/portfolio">내 결과물 보기</a>
+      <button class="btn ghost" data-action="skip-day">시험용: 다음 날 미션 바로 해 보기</button>
+    </div>`;
+  },
+
+  portfolio() {
+    const p = progress();
+    if (!p) return `<h1>아직 결과물이 없어요</h1><a class="btn" href="#/tracks">트랙 고르기</a>`;
+    return `
+    <h1>내 결과물 <small class="muted" style="font-size:1rem">${p.done}개</small></h1>
+    <a class="btn secondary" href="#/report">📄 지금까지 리포트 보기</a>
+    ${p.subs.slice().reverse().map(s => `
+      <details class="card"><summary style="cursor:pointer;font-weight:800">Day ${s.day} · ${esc(p.tr.missions[s.day - 1].title)}</summary>
+        <p class="detail-text" style="margin-top:10px">${esc(s.answer)}</p>
+        <p class="small muted">AI 답 확인 ${s.checks.filter(Boolean).length}/3</p></details>`).join("") || `<div class="card pcard empty" style="min-height:120px">첫 미션을 끝내면 여기에 쌓여요</div>`}`;
+  },
+
+  report() {
+    const p = progress();
+    if (!p) return `<h1>아직 리포트가 없어요</h1><a class="btn" href="#/tracks">트랙 고르기</a>`;
+    const doneDays = new Set(p.subs.map(s => s.day));
+    const allChecks = p.subs.length ? Math.round(p.subs.filter(s => s.checks.every(Boolean)).length / p.subs.length * 100) : 0;
+    const intro = doneDays.has(21) ? p.subs.find(s => s.day === 21).answer : "";
+    return `
+    <span class="eyebrow">${p.finished ? "수료 리포트" : "지금까지 리포트"}</span>
+    <h1>${p.tr.emoji} ${p.tr.title}</h1>
+    ${intro ? `<div class="card"><h3>나의 AI 활용 소개</h3><p class="detail-text" style="margin:0">${esc(intro)}</p></div>` : ""}
+    <div class="kpi3">
+      <div><b>${p.done}/21</b><span>완료한 날</span></div>
+      <div><b>${allChecks}%</b><span>AI 답 3가지 모두 확인</span></div>
+      <div><b>${p.subs.reduce((a, s) => a + s.answer.length, 0).toLocaleString()}</b><span>만든 글자 수</span></div>
+    </div>
+    <div class="card"><h3>해 본 일</h3>
+      ${p.tr.skills.map(([d, t]) => `<div class="report-skill"><span>${t}</span>${doneDays.has(d) ? "<b>✅ 해 봤어요</b>" : `<b class="no">Day ${d}</b>`}</div>`).join("")}
+    </div>
+    <button class="btn" data-action="share-report">리포트 내용 복사하기</button>
+    <p class="small muted center">D+3 버전부터는 가족·채용 담당자에게 보낼 공유 링크가 생겨요.</p>`;
+  },
+
+  cohort() {
+    const p = progress();
+    const day = p ? Math.max(1, p.done) : 1;
+    const n = cohortDone(day);
+    return `
+    <h1>${COHORT_NAME}</h1>
+    <div class="card center">
+      <div class="big-num">${n}<small> / ${COHORT_SIZE}명</small></div>
+      <p class="muted" style="margin:6px 0 12px">오늘 미션을 끝낸 사람</p>
+      <div class="bar green"><i style="width:${n / COHORT_SIZE * 100}%"></i></div>
+    </div>
+    ${p && p.en.stakeKrw ? `<div class="card"><h3>내 약속금</h3>
+      <dl class="kv"><dt>건 금액</dt><dd>${won(p.en.stakeKrw)}</dd><dt>지금까지</dt><dd>${p.done}일 / 21일</dd>
+      <dt>지금 끝나면</dt><dd>${won(refundOf(p.en.stakeKrw, p.done))} 돌려받음</dd><dt>18일 채우면</dt><dd>${won(p.en.stakeKrw)} 전액</dd></dl></div>` : ""}
+    <p class="small muted">이름이나 글은 서로 보이지 않아요. 진행 숫자만 함께 봅니다.</p>`;
+  },
+
+  settings() {
+    const ev = store.get("events", []);
+    const subs = getSubs(); const en = getEnroll(); const pr = getProfile();
+    const first = ev.find(e => e.type === "start"); const firstDone = ev.find(e => e.type === "submit");
+    const secs = first && firstDone ? Math.round((new Date(firstDone.at) - new Date(first.at)) / 1000) : null;
+    const cnt = t => ev.filter(e => e.type === t).length;
+    const checkRate = subs.length ? Math.round(subs.filter(s => s.checks.every(Boolean)).length / subs.length * 100) + "%" : "-";
+    return `
+    <h1>설정</h1>
+    ${pointCardHtml()}
+    <div class="card"><h3>글자 크기</h3><button class="btn secondary" data-action="toggle-big">큰 글씨 켜기/끄기</button></div>
+    <div class="card"><h3>사용성 테스트 기록 (진행자용)</h3>
+      <dl class="kv">
+        <dt>H1 첫 미션 완료</dt><dd>${subs.length ? "예" : "아니요"}${secs != null ? ` (${Math.floor(secs / 60)}분 ${secs % 60}초)` : ""}</dd>
+        <dt>막혔어요 누름</dt><dd>${cnt("help")}회</dd>
+        <dt>문장 복사</dt><dd>${cnt("copy")}회</dd>
+        <dt>H2 약속금</dt><dd>${en ? won(en.stakeKrw) : "-"}</dd>
+        <dt>H3 3가지 모두 확인</dt><dd>${checkRate}</dd>
+        <dt>H4 트랙</dt><dd>${en ? getTrack(en.trackId).title : "-"} (목적: ${pr.purpose || "-"})</dd>
+        <dt>AI 앱</dt><dd>${pr.aiApp || "-"}</dd>
+      </dl>
+      <div class="stack" style="margin-top:14px">
+        <button class="btn secondary" data-action="copy-log">기록 전체 복사 (JSON)</button>
+        <button class="btn ghost" data-action="reset">처음부터 다시 (다음 참가자용)</button>
+      </div>
+    </div>`;
+  }
+};
+
+/* ---------- 5. 라우터 ---------- */
+/* ---------- AI 코치 한마디 (서버 /api/nudge 경유, 실패하면 기본 문구 유지) ---------- */
+async function loadNudge(situation) {
+  const el = situation === "done" ? $("#nudgeText") : $("#helpNudge");
+  if (!el) return;
+  const p = progress(); if (!p) return;
+  const key = "nudge." + situation + "." + p.done;
+  const cached = store.get(key, null);
+  if (cached) { el.textContent = cached; return; }
+  try {
+    const res = await fetch("/api/nudge", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ situation, track: p.tr.title, day: p.day, done: p.done, lastChecks: p.subs.length ? p.subs[p.subs.length - 1].checks.filter(Boolean).length : 0 })
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.text) { store.set(key, data.text); if (el.isConnected) el.textContent = data.text; }
+  } catch (e) { /* 기본 문구를 그대로 둡니다 */ }
+}
+
+function render() {
+  settlePointStake(false);
+  const [r, a] = location.hash.replace(/^#\/?/, "").split("/");
+  let html, tab = null;
+  switch (r || "") {
+    case "": html = views.landing(); break;
+    case "signup": html = views.signup(); break;
+    case "q": html = views.q(a || "1"); break;
+    case "tracks": html = views.tracks(); break;
+    case "stake": html = views.stake(a); break;
+    case "mission": html = views.mission(); tab = "mission"; break;
+    case "portfolio": html = views.portfolio(); tab = "portfolio"; break;
+    case "report": html = views.report(); tab = "portfolio"; break;
+    case "cohort": html = views.cohort(); tab = "cohort"; break;
+    case "settings": html = views.settings(); tab = "settings"; break;
+    default: html = views.landing();
+  }
+  app.innerHTML = html;
+  if ($("#nudgeText")) loadNudge("done");
+  const tabs = $("#tabs"); tabs.hidden = !getEnroll() || !tab;
+  tabs.querySelectorAll("a").forEach(x => { if (x.dataset.tab === tab) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
+  window.scrollTo(0, 0); app.focus({ preventScroll: true });
+  bindMission();
+}
+
+function bindMission() {
+  app.querySelectorAll("[data-blank]").forEach(el => el.addEventListener("input", () => {
+    const d = store.get("draft"); d.filled[el.dataset.blank] = el.value; store.set("draft", d);
+    const p = progress(); const m = p.tr.missions[p.day - 1];
+    $("#filled").innerHTML = fillPrompt(m.promptExample, d.filled, true);
+    const ok = blanksOf(m.promptExample).every(b => (d.filled[b] || "").trim());
+    const btn = $("#copyBtn"); btn.disabled = !ok; btn.textContent = ok ? "완성된 문장 복사하기" : "빈칸을 모두 채우면 복사할 수 있어요";
+    el.closest(".step").querySelector(".n").classList.toggle("ok", ok);
+  }));
+  const ans = $("#answer");
+  if (ans) ans.addEventListener("input", () => { const d = store.get("draft"); d.answer = ans.value; store.set("draft", d); $("#submitBtn").disabled = !ans.value.trim(); });
+  app.querySelectorAll("[data-check]").forEach(el => el.addEventListener("change", () => {
+    const d = store.get("draft"); d.checks[+el.dataset.check] = el.checked; store.set("draft", d);
+    el.closest("label").classList.toggle("on", el.checked);
+  }));
+}
+
+/* ---------- 6. 동작 ---------- */
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} ta.remove(); return ok; }
+}
+function modal(html, onOk, okText = "확인", cancelText) {
+  const bg = document.createElement("div"); bg.className = "modal-bg";
+  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}<div class="stack" style="margin-top:16px"><button class="btn" data-m="ok">${okText}</button>${cancelText ? `<button class="btn secondary" data-m="no">${cancelText}</button>` : ""}</div></div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b && e.target !== bg) return; bg.remove(); if (b && b.dataset.m === "ok" && onOk) onOk(); });
+}
+function setBig(on) { document.documentElement.classList.toggle("big", on); $("#bigTextBtn").setAttribute("aria-pressed", on); store.set("big", on); }
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-action]"); if (!b) return;
+  const act = b.dataset.action;
+  if (act === "toggle-big") setBig(!document.documentElement.classList.contains("big"));
+  if (act === "pick") { const pr = getProfile(); pr[b.dataset.key] = b.dataset.val; store.set("profile", pr); logEvent("pick", { [b.dataset.key]: b.dataset.val }); go(b.dataset.next); }
+  if (act === "choose-track") { logEvent("track", b.dataset.id); go("#/stake/" + b.dataset.id); }
+  if (act === "stake") {
+    app.querySelectorAll("[data-action=stake]").forEach(x => x.setAttribute("aria-checked", x === b));
+    const pv = +b.dataset.val;
+    store.set("stakePick", pv); $("#startBtn").disabled = false;
+    $("#startBtn").textContent = pv > 0 ? "카드 테스트 결제로 시작하기" : "이 약속으로 시작하기";
+    const pb = $("#startPointsBtn");
+    pb.hidden = pv === 0; pb.disabled = getPoints() < pv;
+    pb.textContent = "포인트 " + won(pv) + " 내고 시작하기";
+  }
+  if (act === "start-points") {
+    const id = location.hash.split("/")[2]; const stake = store.get("stakePick", 0);
+    const cur = getEnroll();
+    if (cur && cur.paidWith === "points" && !cur.settled) { toast("진행 중인 약속이 있어요. 먼저 끝내거나 정산해 주세요."); return; }
+    if (!stake || getPoints() < stake) { toast("포인트가 부족해요."); return; }
+    addPoints(-stake, "stake", { trackId: id });
+    store.set("enrollment", { trackId: id, startedAt: new Date().toISOString(), stakeKrw: stake, paidWith: "points" });
+    store.set("submissions", []); store.set("draft", null); store.set("skipDay", false);
+    logEvent("start", { track: id, stake, paidWith: "points" }); go("#/mission");
+  }
+  if (act === "settle-test") { if (settlePointStake(true)) toast("정산했어요. 포인트 내역을 확인해 주세요."); render(); }
+  if (act === "start") {
+    const id = location.hash.split("/")[2]; const stake = store.get("stakePick", 0);
+    if (stake > 0) {
+      b.disabled = true;
+      try { await startStakePayment(id, stake); }
+      catch (err) { b.disabled = false; toast("결제창을 열지 못했어요. 다시 눌러 주세요."); }
+      return;
+    }
+    store.set("enrollment", { trackId: id, startedAt: new Date().toISOString(), stakeKrw: stake });
+    store.set("submissions", []); store.set("draft", null); store.set("skipDay", false);
+    logEvent("start", { track: id, stake }); go("#/mission");
+  }
+  if (act === "copy-prompt") {
+    const d = store.get("draft"); const p = progress(); const m = p.tr.missions[p.day - 1];
+    const ok = await copyText(fillPrompt(m.promptExample, d.filled, false));
+    d.copied = true; store.set("draft", d); logEvent("copy", p.day);
+    toast(ok ? "복사했어요. 이제 AI 앱에 붙여 넣으세요." : "복사가 안 되면 문장을 길게 눌러 복사하세요.");
+    b.closest(".step").nextElementSibling.querySelector(".n").classList.add("ok");
+  }
+  if (act === "open-app") logEvent("open-app", b.dataset.app);
+  if (act === "help") {
+    logEvent("help", progress() && progress().day);
+    setTimeout(() => loadNudge("stuck"), 0);
+    modal(`<h2 style="margin-top:0">이렇게 하면 돼요</h2>
+      <div class="help"><ol>
+        <li><b>완성된 문장 복사하기</b>를 누르세요.</li>
+        <li><b>ChatGPT 열기</b>(또는 Gemini)를 누르고, 아래 입력칸을 <b>길게 눌러 '붙여넣기'</b> → 보내기(↑)를 누르세요.</li>
+        <li>AI 답이 나오면 답을 <b>길게 눌러 복사</b>하고, 이 화면으로 돌아와 3번 칸에 붙여 넣으세요.</li>
+      </ol></div>
+      <p class="small" id="helpNudge" style="color:#8a4b1f"></p>
+      <p class="small muted">로그인 화면이 나오면 '로그인 없이 사용'이나 구글·카카오 계정으로 들어가면 돼요. 유료 결제 화면은 닫으세요.</p>`, null, "알겠어요");
+  }
+  if (act === "submit") {
+    const d = store.get("draft");
+    const doSubmit = () => {
+      const p = progress(); const subs = getSubs();
+      subs.push({ day: p.day, filled: d.filled, answer: d.answer.trim(), checks: d.checks, at: new Date().toISOString() });
+      store.set("submissions", subs); store.set("draft", null); store.set("skipDay", false);
+      logEvent("submit", { day: p.day, checks: d.checks.filter(Boolean).length }); go("#/mission"); render();
+    };
+    if (d.checks.every(Boolean)) doSubmit();
+    else modal(`<h2 style="margin-top:0">확인 안 한 항목이 있어요</h2><p>AI는 가끔 틀린 날짜나 없는 이름을 지어내요. 그래도 완료할까요?</p>`, doSubmit, "그래도 완료", "다시 확인할게요");
+  }
+  if (act === "skip-day") { store.set("skipDay", true); logEvent("skip-day"); render(); }
+  if (act === "share-report") {
+    const p = progress();
+    const txt = `[오공클럽] ${p.tr.title}\n완료: ${p.done}/21일\n해 본 일: ${p.tr.skills.filter(([d]) => p.subs.some(s => s.day === d)).map(([, t]) => t).join(", ") || "-"}`;
+    toast((await copyText(txt)) ? "리포트를 복사했어요." : "복사에 실패했어요.");
+  }
+  if (act === "copy-log") {
+    const data = { profile: getProfile(), enrollment: getEnroll(), submissions: getSubs().map(s => ({ day: s.day, checks: s.checks, len: s.answer.length, at: s.at })), events: store.get("events", []) };
+    toast((await copyText(JSON.stringify(data, null, 2))) ? "기록을 복사했어요." : "복사에 실패했어요.");
+  }
+  if (act === "reset") modal(`<h2 style="margin-top:0">처음부터 다시 할까요?</h2><p>이 기기의 오공클럽 기록이 모두 지워져요.</p>`, () => { store.clear(); go("#/"); }, "지우고 다시", "취소");
+});
+
+/* ---------- 카카오 로그인 (JS SDK, 팝업 방식 · 서버 키 불필요) ---------- */
+// 카카오 개발자 센터 > 앱 > 앱 키 > JavaScript 키. 비어 있으면 로그인 버튼이 안내만 합니다.
+const KAKAO_JS_KEY = "490a1ae08923576b2a600596bfca4bfa";
+function kakaoReady() { return !!KAKAO_JS_KEY && !!window.Kakao; }
+function initKakao() {
+  if (kakaoReady() && !Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY);
+}
+async function kakaoLogin() {
+  const err = $("#signupErr");
+  if (!$("#agreeBox").checked) { err.textContent = "개인정보 처리방침에 동의해 주셔야 시작할 수 있어요."; return; }
+  if (!kakaoReady()) { err.textContent = "카카오 로그인 설정 전이에요. 관리자에게 알려 주세요."; return; }
+  initKakao();
+  const news = $("#newsBox").checked;
+  Kakao.Auth.login({
+    success: async () => {
+      try {
+        const me = await Kakao.API.request({ url: "/v2/user/me" });
+        const nick = ((me.kakao_account && me.kakao_account.profile && me.kakao_account.profile.nickname) || "회원").slice(0, 10);
+        store.set("account", { nickname: nick, provider: "kakao", providerUserId: String(me.id), newsOptIn: news, policyVersion: "v1", agreedAt: new Date().toISOString() });
+        if (store.get("points", null) === null) addPoints(SIGNUP_POINTS, "grant");
+        logEvent("signup", { provider: "kakao", news });
+        toast(nick + "님, 환영해요!");
+        go("#/q/1");
+      } catch (e) { err.textContent = "회원 정보를 가져오지 못했어요. 다시 시도해 주세요."; }
+    },
+    fail: () => { err.textContent = "카카오 로그인이 취소되었거나 실패했어요."; }
+  });
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-action=kakao-login]")) kakaoLogin();
+});
+
+setBig(store.get("big", false));
+addEventListener("hashchange", render);
+render();
+handlePaymentReturn();
+</script>
+</body>
+</html>
