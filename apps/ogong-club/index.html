@@ -1023,14 +1023,14 @@ async function handleKakaoReturn() {
       body: JSON.stringify({ code, redirectUri: KAKAO_REDIRECT }),
     });
     const data = await r.json();
-    if (!r.ok || !data.access_token) throw new Error("token");
+    if (!r.ok || !data.access_token) throw new Error("카카오 응답: " + (data.kakao || data.error || r.status));
     initKakao();
     Kakao.Auth.setAccessToken(data.access_token);
     const me = await Kakao.API.request({ url: "/v2/user/me" });
     finishKakaoAccount(me, news);
   } catch (e) {
     go("#/signup");
-    setTimeout(() => { const el = err(); if (el) el.textContent = "카카오 로그인 처리에 실패했어요. 다시 시도해 주세요."; }, 0);
+    setTimeout(() => { const el = err(); if (el) el.textContent = "카카오 로그인 처리에 실패했어요. (" + e.message + ") 다시 시도해 주세요."; }, 0);
   }
 }
 handleKakaoReturn();

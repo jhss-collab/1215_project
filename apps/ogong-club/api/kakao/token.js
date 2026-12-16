@@ -22,7 +22,13 @@ module.exports = async function handler(req, res) {
       body,
     });
     const data = await r.json();
-    if (!r.ok || !data.access_token) return res.status(400).json({ error: "token exchange failed" });
+    if (!r.ok || !data.access_token) {
+      // 카카오가 준 오류 내용만 전달합니다 (키·시크릿은 포함되지 않음)
+      return res.status(400).json({
+        error: "token exchange failed",
+        kakao: [data.error, data.error_code, data.error_description || data.msg].filter(Boolean).join(" | ").slice(0, 300),
+      });
+    }
     return res.status(200).json({ access_token: data.access_token });
   } catch (e) {
     return res.status(500).json({ error: "kakao request failed" });
