@@ -10,12 +10,15 @@ module.exports = async function handler(req, res) {
   if (!restKey) return res.status(500).json({ error: "server not configured" });
 
   try {
-    const body = new URLSearchParams({
+    const params = {
       grant_type: "authorization_code",
       client_id: restKey,
       redirect_uri: redirectUri,
       code,
-    });
+    };
+    // 카카오 REST 키에 클라이언트 시크릿이 켜져 있으면 KAKAO_CLIENT_SECRET 환경변수를 함께 보냅니다.
+    if (process.env.KAKAO_CLIENT_SECRET) params.client_secret = process.env.KAKAO_CLIENT_SECRET;
+    const body = new URLSearchParams(params);
     const r = await fetch("https://kauth.kakao.com/oauth/token", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded;charset=utf-8" },

@@ -208,7 +208,13 @@ dl.kv dt{color:var(--ink-2)} dl.kv dd{margin:0;font-weight:700}
     <button class="textbtn" id="bigTextBtn" data-action="toggle-big" aria-pressed="false">가 큰 글씨</button>
   </div>
 </header>
-<main><div class="wrap" id="app" tabindex="-1"></div></main>
+<main><div class="wrap" id="app" tabindex="-1"></div>
+<footer class="wrap small muted site-foot" style="margin-top:28px;padding-top:14px;border-top:1px solid var(--line);line-height:1.7">
+  <p><a href="#/info" style="color:inherit">이용안내(환불 기준·개인정보 처리방침)</a></p>
+  <p>상호 [입력 필요] · 대표자 [입력 필요] · 사업자등록번호 [입력 필요]<br>
+  주소 [입력 필요] · 통신판매업 신고번호 [입력 필요] · 문의 [입력 필요]<br>
+  개인정보 보호책임자 [입력 필요] (연락처 [입력 필요])</p>
+</footer></main>
 <nav class="tabs" id="tabs" hidden>
   <div class="wrap">
     <a href="#/mission" data-tab="mission"><span class="i">📝</span>오늘 미션</a>
@@ -572,16 +578,19 @@ const views = {
         <li><b>쓰는 곳</b> 기수 진행률과 수료 리포트 만들기</li>
         <li><b>보관</b> 탈퇴하면 바로 지워요. 결제 기록만 법정 기간(5년) 보관해요.</li>
         <li><b>남에게</b> 팔지 않고 광고에 쓰지 않아요.</li>
+        <li><b>동의</b> 필수 항목에 동의해야 시작할 수 있어요. 선택 항목은 거부해도 괜찮아요.</li>
       </ul>
       <details>
         <summary>전체 방침 보기</summary>
         <div class="policy small muted">
-          <p><b>1. 수집 항목</b>: 닉네임(필수), 미션 답변과 확인 체크 기록(필수). 결제할 때는 토스페이먼츠가 결제 정보를 처리해요. 저희는 카드번호를 보지 않아요.</p>
+          <p><b>1. 수집 항목</b>: 카카오 닉네임과 회원 번호(필수), 미션 답변과 확인 체크 기록(필수), 수료 리포트 소식 수신 여부(선택). 결제할 때는 토스페이먼츠가 결제 정보를 처리해요. 저희는 카드번호를 보지 않아요.</p>
           <p><b>2. 이용 목적</b>: 회원 식별, 기수 진행률과 수료 리포트 제공, 약속금 환급 계산.</p>
-          <p><b>3. 보유·파기</b>: 탈퇴하거나 설정 &gt; 기록 삭제를 하면 바로 지워요. 전자상거래법에 따른 결제 기록은 5년 보관 후 지워요.</p>
-          <p><b>4. 제3자 제공</b>: 제공하지 않아요. 결제 처리는 토스페이먼츠에 맡겨요(처리위탁).</p>
-          <p><b>5. 내 권리</b>: 언제든 내 정보를 보거나 고치거나 지울 수 있어요. 문의는 앱 설정 화면에서 해 주세요.</p>
-          <p><b>시행일</b>: 2026년 12월 16일 · 방침 버전 v1</p>
+          <p><b>3. 보유·파기</b>: 탈퇴하거나 설정 &gt; 기록 삭제를 하면 바로 지워요. 전자상거래법에 따른 결제 기록은 5년 보관 후 지워요. 이 기기에 저장된 기록은 앱 삭제나 기록 삭제로도 지워져요.</p>
+          <p><b>4. 처리 위탁·국외 이전</b>: 결제는 토스페이먼츠, 웹 호스팅은 Vercel, AI 코치 문구 생성은 Anthropic에 맡겨요. 이 과정에서 서비스 서버와 해외 서버로 정보가 전달될 수 있어요. 제3자에게 팔거나 광고에 쓰지 않아요.</p>
+          <p><b>5. 내 권리</b>: 언제든 내 정보를 보거나 고치거나 지우거나 동의를 철회할 수 있어요. 문의는 하단의 보호책임자 연락처로 해 주세요.</p>
+          <p><b>6. 자동 수집</b>: 진행 기록을 위해 이 기기의 저장소(localStorage)를 쓰고, 웹 서버가 접속 기록(IP 등)을 남길 수 있어요.</p>
+          <p><b>7. 보호책임자</b>: 개인정보 보호책임자 [입력 필요] · 연락처 [입력 필요]</p>
+          <p><b>시행일</b>: 2026년 12월 16일 · 방침 버전 v1 (초안, 법률 검토 전)</p>
         </div>
       </details>
     </div>
@@ -615,7 +624,7 @@ const views = {
     <div class="stack">
       ${p ? `<a class="btn" href="#/mission">오늘 미션 이어서 하기</a>` : `<a class="btn" href="${store.get("account", null) ? "#/q/1" : "#/signup"}">시작하기 (1분)</a>`}
     </div>
-    <p class="muted small center" style="margin-top:14px">프로토타입입니다. 결제는 되지 않고, 기록은 이 기기에만 저장돼요.</p>`;
+    <p class="muted small center" style="margin-top:14px">프로토타입(테스트)입니다. 카드 결제는 테스트 결제라 실제 돈이 빠지지 않고, 기록은 이 기기에만 저장돼요.</p>`;
   },
 
   q(n) {
@@ -649,13 +658,36 @@ const views = {
       </div>`; }).join("")}`;
   },
 
+  info() {
+    return `
+    <span class="eyebrow">이용안내</span>
+    <h1>환불과 약속금 기준</h1>
+    <div class="card">
+      <h3>돌려받는 기준</h3>
+      <table class="rule">
+        <tr><td>18일 이상</td><td>전액 돌려받아요</td></tr>
+        <tr><td>13~17일</td><td>한 날짜만큼 나눠서 돌려받아요</td></tr>
+        <tr><td>12일 이하</td><td>돌려받지 않아요</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>결제 취소·환불</h3>
+      <p class="small muted">결제 취소와 환불의 세부 기준은 [입력 필요: 운영 정책 확정 후 작성]이에요. 카드 테스트 결제는 실제 돈이 빠지지 않아요.</p>
+    </div>
+    <div class="card">
+      <h3>개인정보 처리방침</h3>
+      <p class="small muted">전체 방침은 가입 화면의 '전체 방침 보기'에서 볼 수 있어요.</p>
+    </div>
+    <a class="btn ghost" href="#/">처음으로</a>`;
+  },
+
   stake(id) {
     const t = getTrack(id); const en = getEnroll();
     const cur = en && en.trackId === id ? en.stakeKrw : null;
     return `
     <span class="eyebrow">${t.emoji} ${t.title}</span>
     <h1>약속금을 걸어 볼까요?</h1>
-    <p class="muted">미리 약속한 사람이 끝까지 갈 확률이 더 높다는 연구가 있어요. 끝까지 하면 그대로 돌려받아요.</p>
+    <p class="muted">미리 약속해 두면 끝까지 가기 쉬워요. 18일 이상 하면 전액 돌려받아요. 돌려받는 기준은 아래에서 꼭 확인해 주세요.</p>
     <div role="radiogroup">
       ${STAKES.map(([v, amt, t2, sub]) => `<button class="choice stake" role="radio" aria-checked="${cur === v}" data-action="stake" data-val="${v}">
         <span><span class="amt">${amt}</span><span class="sub">${t2} · ${sub}</span></span><span class="check">✓</span></button>`).join("")}
@@ -668,6 +700,7 @@ const views = {
         <tr><td>12일 이하</td><td>돌려받지 않아요</td></tr>
       </table>
       <p class="notice">포인트로 내면 21일 뒤 달성률만큼 포인트로 돌려받아요. 카드 테스트 결제는 실제 돈이 빠지지 않아요.</p>
+      <p class="small muted" style="margin:8px 0 0">결제 취소와 환불 기준은 하단 <a href="#/info">이용안내</a>에서 확인할 수 있어요.</p>
     </div>
     <p class="small muted">내 포인트 <b>${getPoints().toLocaleString()}P</b></p>
     <button class="btn" data-action="start-points" id="startPointsBtn" ${cur ? "" : "hidden"} ${!cur || getPoints() < cur ? "disabled" : ""}>포인트 ${won(cur || 0)} 내고 시작하기</button>
@@ -690,7 +723,7 @@ const views = {
     <div class="mission-head"><span class="eyebrow">${p.tr.emoji} ${p.tr.title}</span><span class="day">Day ${p.day}/21</span></div>
     <div class="bar" style="margin:12px 0 6px"><i style="width:${p.pct}%"></i></div>
     <p class="mission-text">${esc(m.title)}</p>
-    <p class="muted small">오늘 ${COHORT_NAME} ${COHORT_SIZE}명 중 ${cohortDone(p.day)}명이 완료했어요.</p>
+    <p class="muted small">오늘 ${COHORT_NAME} ${COHORT_SIZE}명 중 ${cohortDone(p.day)}명이 완료했어요. <span class="small">(예시 숫자)</span></p>
 
     <section class="step">
       <div class="step-h"><span class="n ${allFilled ? "ok" : ""}">1</span><h3>빈칸 채우기</h3></div>
@@ -862,6 +895,7 @@ function render() {
     case "report": html = views.report(); tab = "portfolio"; break;
     case "cohort": html = views.cohort(); tab = "cohort"; break;
     case "settings": html = views.settings(); tab = "settings"; break;
+    case "info": html = views.info(); break;
     default: html = views.landing();
   }
   app.innerHTML = html;
