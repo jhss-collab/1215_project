@@ -986,7 +986,7 @@ document.addEventListener("click", async e => {
 
 /* ---------- 카카오 로그인 (JS SDK, 팝업 방식 · 서버 키 불필요) ---------- */
 // 카카오 개발자 센터 > 앱 > 앱 키 > JavaScript 키. 비어 있으면 로그인 버튼이 안내만 합니다.
-const KAKAO_JS_KEY = "";
+const KAKAO_JS_KEY = "490a1ae08923576b2a600596bfca4bfa";
 function kakaoReady() { return !!KAKAO_JS_KEY && !!window.Kakao; }
 function initKakao() {
   if (kakaoReady() && !Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY);
