@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>정현소랩스 | 일상의 목표를 끝까지 가게 만드는 핀테크 미니앱</title>
+<meta name="description" content="정현소랩스는 작은 약속금과 함께하는 동료로 목표 달성을 돕는 핀테크 미니앱을 만듭니다. 오공클럽, 응원구독, 사치통장.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --ink:#14161c; --muted:#5b6170; --line:#e6e8ee; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#ff6a3d; --accent-ink:#b8401b; --deep:#1d2a44;
+    --c1:#fff1e9; --c2:#eef4ff; --c3:#f1f8ee;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:17px;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  header{position:sticky;top:0;z-index:10;background:rgba(251,250,247,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+  .logo i{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+  .nav ul{display:flex;gap:28px;list-style:none;font-size:15px;color:var(--muted);font-weight:500}
+  .nav ul a:hover{color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:12px;font-weight:700;font-size:16px;transition:transform .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-ghost{border:1.5px solid var(--line);background:#fff}
+  .hero{padding:96px 0 80px}
+  .eyebrow{display:inline-block;font-size:14px;font-weight:700;color:var(--accent-ink);background:var(--c1);padding:6px 12px;border-radius:999px;margin-bottom:22px}
+  h1{font-size:clamp(36px,5.4vw,62px);line-height:1.18;letter-spacing:-.035em;font-weight:800;max-width:860px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:640px;margin:24px 0 36px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:64px;max-width:760px}
+  .stat{border-top:2px solid var(--ink);padding-top:14px}
+  .stat b{display:block;font-size:30px;letter-spacing:-.03em}
+  .stat span{font-size:14px;color:var(--muted)}
+  section{padding:88px 0}
+  .sec-head{margin-bottom:44px;max-width:680px}
+  .sec-head small{font-size:14px;font-weight:700;color:var(--accent-ink);letter-spacing:.04em}
+  h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.03em;line-height:1.25;margin-top:8px}
+  .sec-head p{color:var(--muted);margin-top:14px}
+  .about{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .values{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .value{padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+  .value .n{font-size:13px;font-weight:800;color:var(--accent)}
+  .value h3{font-size:20px;margin:10px 0 8px;letter-spacing:-.02em}
+  .value p{color:var(--muted);font-size:15.5px}
+  .services{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .svc{border-radius:22px;padding:30px;display:flex;flex-direction:column;min-height:380px;border:1px solid rgba(0,0,0,.04)}
+  .svc:nth-child(1){background:var(--c1)} .svc:nth-child(2){background:var(--c2)} .svc:nth-child(3){background:var(--c3)}
+  .svc .tag{font-size:13px;font-weight:700;background:#fff;padding:5px 10px;border-radius:999px;align-self:flex-start}
+  .svc h3{font-size:26px;margin:18px 0 6px;letter-spacing:-.03em}
+  .svc .one{font-weight:600;margin-bottom:14px}
+  .svc ul{list-style:none;color:var(--muted);font-size:15px;display:grid;gap:8px;margin-top:auto}
+  .svc li::before{content:"— ";color:var(--ink)}
+  .how{background:var(--deep);color:#fff}
+  .how .sec-head small{color:#ffb08f} .how .sec-head p{color:#b9c2d6}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+  .step{border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:24px}
+  .step::before{counter-increment:s;content:"0" counter(s);font-weight:800;color:#ffb08f;font-size:14px}
+  .step h4{font-size:18px;margin:10px 0 6px}
+  .step p{color:#b9c2d6;font-size:15px}
+  .contact-box{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:44px}
+  .contact-box dl{display:grid;grid-template-columns:88px 1fr;gap:12px 16px;font-size:16px}
+  .contact-box dt{color:var(--muted)}
+  footer{padding:36px 0 48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  @media (max-width:860px){
+    .nav ul{display:none}
+    .values,.services,.steps,.contact-box{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .stat b{font-size:24px}
+    .contact-box{padding:28px}
+    section{padding:64px 0}
+    .hero{padding:64px 0 56px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#"><i>J</i>정현소랩스</a>
+    <ul>
+      <li><a href="#about">회사 소개</a></li>
+      <li><a href="#services">서비스</a></li>
+      <li><a href="#how">일하는 방식</a></li>
+      <li><a href="#contact">문의</a></li>
+    </ul>
+    <a class="btn btn-primary" href="#contact" style="padding:10px 16px;font-size:14px">문의하기</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">핀테크 미니앱 스튜디오</span>
+      <h1>작심삼일을 <em>끝까지</em> 가게 만드는<br>작은 금융 장치를 만듭니다</h1>
+      <p class="lead">정현소랩스는 작은 약속금, 함께하는 동료, 응원하는 가족을 목표와 연결해 일상의 결심이 실제 결과로 이어지도록 돕는 핀테크 미니앱을 기획·개발합니다.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#services">서비스 보기 →</a>
+        <a class="btn btn-ghost" href="#contact">제휴·도입 문의</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>3개</b><span>운영 중인 미니앱 프로토타입</span></div>
+        <div class="stat"><b>21일</b><span>습관이 자리 잡는 기본 단위</span></div>
+        <div class="stat"><b>D+7</b><span>아이디어에서 PoC까지</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <small>ABOUT US</small>
+        <h2>돈이 사람을 움직이는 방식을<br>좋은 습관 쪽으로 돌려놓습니다</h2>
+        <p>습관 서비스에서 검증된 동기 장치(약속금 환급·코호트 인증)를 자기계발, 가족 응원, 계획 소비 같은 실제 생활 영역에 처음으로 붙이고 있습니다.</p>
+      </div>
+      <div class="values">
+        <div class="value"><span class="n">01</span><h3>세대에 맞춘 설계</h3><p>50대에게는 큰 글씨와 쉬운 말로, 2030에게는 가볍고 빠른 흐름으로. 쓰는 사람에게 맞춰 화면을 만듭니다.</p></div>
+        <div class="value"><span class="n">02</span><h3>작게, 빠르게 검증</h3><p>D+1 프로토타입, D+3 테스트 결제, D+7 PoC. 가설을 숫자로 확인하고 다음 단계를 결정합니다.</p></div>
+        <div class="value"><span class="n">03</span><h3>안전한 돈의 흐름</h3><p>결제·환급은 검증된 PG 연동과 테스트 환경을 거친 뒤에만 실제로 엽니다. 사용자의 돈이 먼저입니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <small>SERVICES</small>
+        <h2>정현소랩스의 미니앱</h2>
+        <p>각 서비스는 하나의 목표, 하나의 동기 장치에 집중합니다.</p>
+      </div>
+      <div class="services">
+        <article class="svc">
+          <span class="tag">50대 · AI 자기계발</span>
+          <h3>오공클럽</h3>
+          <p class="one">하루 5분, AI로 진짜 결과물을 하나씩 만드는 21일 챌린지 클럽</p>
+          <ul>
+            <li>매일 5분 미션과 따라 하는 예시 문장</li>
+            <li>AI 코치의 칭찬과 개선 제안</li>
+            <li>약속금을 걸고 완주하면 환급</li>
+            <li>같은 기수 동료와 인증 현황 공유</li>
+          </ul>
+        </article>
+        <article class="svc">
+          <span class="tag">2030 자녀 × 4060 부모</span>
+          <h3>응원구독</h3>
+          <p class="one">자녀의 목표에 부모가 매달 응원을 구독하는 가족 동기 서비스</p>
+          <ul>
+            <li>종료일이 있는 응원 정기결제</li>
+            <li>목표 달성 시 리워드 주문</li>
+            <li>진행 상황을 가족과 자연스럽게 공유</li>
+          </ul>
+        </article>
+        <article class="svc">
+          <span class="tag">30대 초반 · 계획 소비</span>
+          <h3>사치통장</h3>
+          <p class="one">충동구매를 미루고, 쌓고, 계획된 사치로 바꾸는 소비 통장</p>
+          <ul>
+            <li>사고 싶은 것을 보류함에 담아두기</li>
+            <li>미룬 만큼 쌓이는 사치 적립</li>
+            <li>예약 결제로 기분 좋게 실현</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <small>HOW WE WORK</small>
+        <h2>아이디어에서 PoC까지 7일</h2>
+        <p>리서치로 빈자리를 찾고, 작게 만들어 실제 사용자에게 바로 확인합니다.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><h4>리서치</h4><p>레퍼런스 맵과 페인포인트 조사로 시장의 빈자리를 찾습니다.</p></div>
+        <div class="step"><h4>D+1 프로토타입</h4><p>핵심 화면과 목업 데이터로 사용성 테스트를 시작합니다.</p></div>
+        <div class="step"><h4>D+3 결제 모듈</h4><p>테스트 결제로 약속금·환급·정기결제 흐름을 검증합니다.</p></div>
+        <div class="step"><h4>D+7 PoC</h4><p>피드백을 반영해 출시 여부를 판단할 수 있는 버전을 만듭니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact-box">
+        <div>
+          <small style="font-size:14px;font-weight:700;color:var(--accent-ink)">CONTACT</small>
+          <h2>함께 만들 목표가 있으신가요?</h2>
+          <p style="color:var(--muted);margin:14px 0 24px">서비스 제휴, 기업 복지 도입, 협업 제안 모두 환영합니다. 홈페이지 문의로 남겨주시면 빠르게 답드리겠습니다.</p>
+          <a class="btn btn-primary" href="https://junghyunso.shop">junghyunso.shop</a>
+        </div>
+        <dl>
+          <dt>회사명</dt><dd>정현소랩스 (JunghyunSo Labs)</dd>
+          <dt>사업 분야</dt><dd>핀테크 미니앱 기획·개발</dd>
+          <dt>웹사이트</dt><dd>https://junghyunso.shop</dd>
+          <dt>서비스</dt><dd>오공클럽 · 응원구독 · 사치통장</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 정현소랩스. All rights reserved.</span>
+    <span>junghyunso.shop</span>
+  </div>
+</footer>
+</body>
+</html>
