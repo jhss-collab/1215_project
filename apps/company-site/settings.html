@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>설정 | 이모티콘 부업 매니저</title>
+<meta name="theme-color" content="#6d4aff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✎</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/assets/common.css">
+<style>.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:.95em}.kv dt{color:var(--muted)}.kv dd{font-weight:700}</style>
+<script src="/assets/common.js" defer></script>
+</head>
+<body data-page="settings">
+<main class="wrap" style="padding-bottom:30px;max-width:820px">
+  <div class="page-head"><h1>설정</h1><p>글자 크기, 백업·복원, 사용 테스트 기록을 관리해요.</p></div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h3>글자 크기</h3>
+    <label class="check" style="margin-top:10px"><input type="checkbox" id="big"><span>큰 글씨로 보기</span></label>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h3>백업과 복원</h3>
+    <p class="small muted" style="margin:6px 0 12px">기록은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니 백업 파일을 받아 두고, 다른 기기에서 불러오세요.</p>
+    <label class="check" style="margin-bottom:12px"><input type="checkbox" id="withImg"><span>그림도 함께 백업 <span class="small muted">(파일이 커져요)</span></span></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="backup">백업 파일 받기</button>
+      <label class="btn btn-ghost btn-sm" style="cursor:pointer">백업 파일 불러오기<input type="file" id="restore" accept="application/json,.json" hidden></label></div>
+    <p class="small muted" style="margin-top:10px" id="lastBk"></p>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h3>사용 테스트 기록 <span class="badge b-gray">진행자용</span></h3>
+    <p class="small muted" style="margin:6px 0 12px">PoC 성공 지표를 이 기기에서만 계산해요. 서버로 보내지 않아요.</p>
+    <dl class="kv" id="kpi"></dl>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-sm btn-ghost" id="kpiDl">기록 내보내기 (JSON)</button><button class="btn btn-sm btn-danger" id="reset">처음부터 다시 (다음 참가자용)</button></div>
+  </div>
+
+  <div class="card">
+    <h3>정보</h3>
+    <dl class="kv" style="margin-top:10px"><dt>규정 확인일</dt><dd id="rv"></dd><dt>저장 위치</dt><dd>이 브라우저 (IndexedDB)</dd><dt>그림 처리</dt><dd>이 기기 안에서만, 서버 전송 없음</dd></dl>
+    <p class="small" style="margin-top:12px"><a class="link" href="/privacy">개인정보 처리방침</a> · <a class="link" href="/guide">규정 안내</a></p>
+  </div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const { $, Store, Metrics, Sets, modal, toast, download, fmtDT, setBig, RULES_CHECKED } = App;
+  await Store.ready;
+  $('#rv').textContent = RULES_CHECKED;
+  $('#big').checked = !!Store.get('bigText', false);
+  $('#big').addEventListener('change', e => setBig(e.target.checked));
+  const bk = Store.get('lastBackup'); $('#lastBk').textContent = bk ? `마지막 백업: ${fmtDT(bk)}` : '아직 백업한 적이 없어요.';
+
+  const b64 = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+  const unb64 = async d => (await fetch(d)).blob();
+
+  $('#backup').addEventListener('click', async () => {
+    const all = Store.all(), out = {};
+    for (const [k, v] of Object.entries(all)) {
+      if (k.startsWith('img:')) {
+        if (!$('#withImg').checked) continue;
+        out[k] = await Promise.all(v.map(async im => ({ ...im, src: im.src && await b64(im.src), out: im.out && await b64(im.out) })));
+      } else out[k] = v;
+    }
+    Store.set('lastBackup', Date.now());
+    download(`이모티콘부업매니저_백업_${App.ymd(Date.now())}.json`, JSON.stringify({ app: 'emoji-side-mgr', version: 1, at: Date.now(), data: out }), 'application/json');
+    $('#lastBk').textContent = `마지막 백업: ${fmtDT(Date.now())}`;
+    Metrics.log('backup');
+  });
+  $('#restore').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      if (j.app !== 'emoji-side-mgr' || !j.data) throw 0;
+      const ok = await modal(`<h2>백업을 불러올까요?</h2><p>${fmtDT(j.at)}에 만든 백업이에요. 지금 이 기기의 기록은 백업 내용으로 바뀌어요.</p>`, [{ label: '취소' }, { label: '불러오기', primary: true, value: 'y' }]);
+      if (ok !== 'y') return;
+      const data = {};
+      for (const [k, v] of Object.entries(j.data)) data[k] = k.startsWith('img:') ? await Promise.all(v.map(async im => ({ ...im, src: im.src && await unb64(im.src), out: im.out && await unb64(im.out) }))) : v;
+      await Store.replaceAll(data);
+      toast('불러왔어요'); setTimeout(() => location.reload(), 800);
+    } catch (_) { toast('백업 파일을 읽지 못했어요'); }
+    e.target.value = '';
+  });
+
+  function kpi() {
+    const ev = Metrics.list(), sets = Sets.list();
+    const started = new Set(ev.filter(e => e.type === 'upload_start').map(e => e.set)), zipped = new Set(ev.filter(e => e.type === 'zip').map(e => e.set));
+    const prep = ev.filter(e => e.type === 'zip' && e.prepMs).map(e => e.prepMs).sort((a, b) => a - b);
+    const med = prep.length ? prep[prep.length >> 1] : null;
+    const reuse = ev.filter(e => e.type === 'reuse'), yes = reuse.filter(e => e.answer === 'yes').length;
+    const help = ev.filter(e => e.type === 'help'), unans = ev.filter(e => e.type === 'check_unanswered').length;
+    const fmtMs = ms => ms == null ? '-' : `${Math.floor(ms / 60000)}분 ${Math.round(ms % 60000 / 1000)}초`;
+    $('#kpi').innerHTML = `<dt>완주율 (올림 → ZIP)</dt><dd>${[...started].filter(s => zipped.has(s)).length} / ${started.size}</dd>
+      <dt>준비 시간 (중앙값)</dt><dd>${fmtMs(med)} <span class="small muted">목표 10분 이내</span></dd>
+      <dt>첫 ZIP까지</dt><dd>${prep.length ? fmtMs(prep[0]) : '-'}</dd>
+      <dt>재사용 의향 "네"</dt><dd>${yes} / ${reuse.length}</dd>
+      <dt>막혔어요 누름</dt><dd>${help.length}회 ${help.length ? `<span class="small muted">(${Object.entries(help.reduce((a, e) => (a[e.step] = (a[e.step] || 0) + 1, a), {})).map(([k, v]) => `${k} ${v}`).join(', ')})</span>` : ''}</dd>
+      <dt>미답 상태로 다음 시도</dt><dd>${unans}회</dd>
+      <dt>배경 지우기 사용</dt><dd>${ev.filter(e => e.type === 'bg_toggle' && e.on).length}회</dd>
+      <dt>세트 / 제출 기록</dt><dd>${sets.length}개 / ${sets.filter(s => s.submittedAt).length}개</dd>`;
+  }
+  kpi();
+  $('#kpiDl').addEventListener('click', () => download(`사용테스트기록_${App.ymd(Date.now())}.json`, JSON.stringify(Metrics.list(), null, 1), 'application/json'));
+  $('#reset').addEventListener('click', async () => {
+    const ok = await modal('<h2>처음부터 다시 할까요?</h2><p>이 기기의 세트·그림·일정·장부·테스트 기록이 모두 지워져요. 되돌릴 수 없어요. 필요하면 먼저 백업하세요.</p>', [{ label: '취소' }, { label: '모두 지우기', danger: true, value: 'y' }]);
+    if (ok !== 'y') return;
+    await Store.replaceAll({});
+    try { ['esm.visits', 'esm.big'].forEach(k => localStorage.removeItem(k)); } catch (_) {}
+    toast('초기화했어요'); setTimeout(() => location.href = '/', 700);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>제작 도구 | 이모티콘 부업 매니저</title>
+<meta name="theme-color" content="#6d4aff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✎</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/assets/common.css">
+<style>
+  .kind{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .kind label{display:block;cursor:pointer}
+  .kind input{position:absolute;opacity:0}
+  .kind .card{height:100%;transition:all .15s}
+  .kind input:checked+.card{border-color:var(--accent);box-shadow:0 0 0 3px rgba(109,74,255,.15);background:var(--c1)}
+  .kind h3{margin:6px 0 4px}
+  @media (max-width:560px){.kind{grid-template-columns:1fr}}
+  .drop{border:2px dashed #cbbfff;border-radius:20px;background:#fff;padding:36px 20px;text-align:center;cursor:pointer;transition:background .15s}
+  .drop.over{background:var(--c1)}
+  .drop b{display:block;font-size:1.1em;margin:6px 0}
+  .privacy-pill{display:inline-flex;gap:6px;align-items:center;font-size:.85em;font-weight:700;color:var(--ok);background:#e4f6ed;padding:6px 12px;border-radius:99px;margin-top:12px}
+  .progress{height:10px;border-radius:10px;background:var(--line);overflow:hidden;margin:10px 0}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .2s}
+  .imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .im{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px;position:relative}
+  .im.err{border-color:#f0b3b9}.im.warn{border-color:#f3d79a}
+  .im.drag{opacity:.4}.im.over{outline:3px dashed var(--accent)}
+  .im .thumb{aspect-ratio:1;border-radius:10px;background-color:#fff;background-image:linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%),linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%);background-size:16px 16px;background-position:0 0,8px 8px;display:grid;place-items:center;overflow:hidden}
+  .im .thumb img{width:100%;height:100%;object-fit:contain}
+  .im .no{position:absolute;top:6px;left:6px;background:var(--ink);color:#fff;font-weight:800;font-size:12px;border-radius:8px;padding:2px 7px;z-index:1}
+  .im .icon-tag{position:absolute;top:6px;right:6px;background:var(--accent);color:#fff;font-weight:800;font-size:11px;border-radius:8px;padding:2px 7px;z-index:1}
+  .im .meta{font-size:12px;color:var(--muted);margin:6px 0 4px;display:flex;justify-content:space-between;gap:4px}
+  .im .issues{font-size:11.5px;line-height:1.45;min-height:16px}
+  .im .issues div{margin-top:2px}
+  .im .acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .im .acts button{font-size:11.5px;font-weight:700;padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:#fff}
+  .im .acts button.on{background:var(--c1);border-color:#cbbfff;color:var(--accent-ink)}
+  .im select{font-size:12px;padding:6px 8px;margin-top:6px;border-radius:9px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+  .toolbar label{font-size:.88em;font-weight:700;display:flex;align-items:center;gap:8px}
+  .toolbar input[type=range]{accent-color:var(--accent);width:120px}
+  .chat{border-radius:18px;padding:16px;min-height:200px}
+  .chat.light{background:#e9edf3}.chat.dark{background:#1f2026}
+  .bubble{display:inline-block;max-width:70%;padding:9px 13px;border-radius:16px;font-size:14px;margin-bottom:8px}
+  .chat.light .bubble{background:#fff;color:#222}.chat.dark .bubble{background:#3a3b43;color:#eee}
+  .chat .me{text-align:right}
+  .chat .me .bubble{background:#ffe9a8;color:#222}.chat.dark .me .bubble{background:#6d5a1f;color:#fff}
+  .chat img{width:var(--pv,120px);height:var(--pv,120px);display:inline-block;margin:4px 0 10px}
+  .q{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .q.unanswered{border-color:#f3d79a}
+  .q h4{font-size:1em;margin-bottom:4px}
+  .q .help{font-size:.86em;color:var(--muted);margin-bottom:10px}
+  .q .ans{display:grid;gap:6px}
+  .q .ans label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-size:.94em}
+  .q .ans input{margin-top:4px;accent-color:var(--accent)}
+  .q .ans label.sel{border-color:var(--accent);background:var(--c1)}
+  .q .why{margin-top:8px}
+  .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+  .sum .card{padding:14px 16px}
+  .sum b{font-size:1.5em;display:block;letter-spacing:-.02em}
+  .rights-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-bottom:8px}
+  @media (max-width:640px){.rights-row{grid-template-columns:1fr}}
+  .sit{display:flex;flex-wrap:wrap;gap:6px}
+  .sit span{padding:5px 11px;border-radius:99px;font-size:.86em;font-weight:700}
+  .navrow{display:flex;justify-content:space-between;gap:10px;margin:22px 0 10px;flex-wrap:wrap}
+  .setlist{display:grid;gap:12px}
+  .setcard{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .help-btn{font-size:.86em;font-weight:700;color:var(--accent-ink);border:1px solid #d9d0ff;background:#fff;border-radius:10px;padding:7px 11px}
+</style>
+<script src="/assets/common.js" defer></script>
+<script src="/assets/imgtools.js" defer></script>
+<script src="/assets/studio.js" defer></script>
+</head>
+<body data-page="studio">
+<main class="wrap" id="app" style="padding-bottom:30px">
+  <div class="page-head"><h1>제작 도구</h1><p>불러오는 중…</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>베타 신청 | 이모티콘 부업 매니저</title>
+<meta name="theme-color" content="#6d4aff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✎</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/assets/common.css">
+<style>
+  .apply-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;padding:48px 0 20px;align-items:start}
+  .apply-side h1{font-size:clamp(30px,4.4vw,44px);letter-spacing:-.04em;line-height:1.2;margin:14px 0}
+  .apply-side h1 em{font-style:normal;color:var(--accent)}
+  .perks{list-style:none;margin-top:24px;display:grid;gap:12px}
+  .perks li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+  .perks .ic{width:38px;height:38px;border-radius:12px;background:var(--c1);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+  .perks b{display:block}.perks span{font-size:.88em;color:var(--muted)}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .form-err{display:none;margin-top:12px}.form-err.show{display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{position:relative}
+  .chips input{position:absolute;opacity:0}
+  .chips span{display:inline-block;padding:8px 13px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:.9em;cursor:pointer}
+  .chips input:checked+span{border-color:var(--accent);background:var(--c1);color:var(--accent-ink)}
+  .chips input:focus-visible+span{outline:2px solid var(--accent)}
+  .submit{width:100%;margin-top:6px}
+  .done{text-align:center;padding:70px 0}
+  .done .ok{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;margin:0 auto 18px}
+  .receipt{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;max-width:380px;margin:22px auto;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+  .receipt dt{color:var(--muted)}.receipt dd{font-weight:700}
+  details.more{font-size:.86em;color:var(--muted);margin-top:4px}
+  @media (max-width:860px){.apply-grid{grid-template-columns:1fr}}
+</style>
+<script src="/assets/common.js" defer></script>
+</head>
+<body data-page="apply">
+<main class="wrap">
+  <div id="formView" class="apply-grid">
+    <div class="apply-side">
+      <span class="eyebrow"><span class="dot"></span>베타 테스터 모집</span>
+      <h1>먼저 써 보고,<br><em>같이 만들어요</em></h1>
+      <p class="muted">신청해 주신 분께 베타 소식과 사용 테스트 일정을 가장 먼저 알려 드려요.</p>
+      <ul class="perks">
+        <li><div class="ic">🎁</div><div><b>베타 기간 무료</b><span>모든 기능을 이용료 없이</span></div></li>
+        <li><div class="ic">🧪</div><div><b>15분 사용 테스트</b><span>예시 그림 32장으로 ZIP까지 해 보기 (원하는 분만)</span></div></li>
+        <li><div class="ic">🗣️</div><div><b>의견 우선 반영</b><span>테스트에서 나온 상위 3개 문제를 7일 안에 고쳐요</span></div></li>
+      </ul>
+    </div>
+
+    <form class="card" id="applyForm" novalidate>
+      <div class="field" id="f-name">
+        <label for="name">이름 <span class="req">*</span></label>
+        <input type="text" id="name" name="name" autocomplete="name" placeholder="예: 홍길동" maxlength="30" required>
+        <div class="msg">이름을 2자 이상 입력해 주세요.</div>
+      </div>
+      <div class="field" id="f-phone">
+        <label for="phone">휴대폰 번호 <span class="req">*</span></label>
+        <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678" maxlength="13" required>
+        <div class="msg">올바른 휴대폰 번호를 입력해 주세요.</div>
+      </div>
+      <div class="field" id="f-email">
+        <label for="email">이메일 <span class="muted" style="font-weight:500">(선택)</span></label>
+        <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" maxlength="80">
+        <div class="msg">이메일 형식을 확인해 주세요.</div>
+      </div>
+      <div class="field">
+        <span class="lbl">지금 어느 단계인가요?</span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="stage" value="예비 작가" checked><span>✏️ 예비 작가<small>아직 제안 전</small></span></label>
+          <label class="opt"><input type="radio" name="stage" value="제안 경험"><span>📮 제안해 봤어요<small>심사·반려 경험</small></span></label>
+          <label class="opt"><input type="radio" name="stage" value="출시 경험"><span>🎉 출시해 봤어요<small>정산 경험</small></span></label>
+        </div>
+      </div>
+      <div class="field">
+        <span class="lbl">관심 있는 기능 <span class="muted" style="font-weight:500">(여러 개 선택)</span></span>
+        <div class="chips">
+          <label><input type="checkbox" name="interest" value="규격 변환" checked><span>규격 변환</span></label>
+          <label><input type="checkbox" name="interest" value="규정 점검"><span>규정 점검</span></label>
+          <label><input type="checkbox" name="interest" value="제출 일정"><span>제출 일정</span></label>
+          <label><input type="checkbox" name="interest" value="반려 기록"><span>반려 기록</span></label>
+          <label><input type="checkbox" name="interest" value="정산 장부"><span>정산 장부</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="poc" name="poc" checked><span><b>15분 사용 테스트에 참여할 수 있어요</b><br><span class="muted small">원격 또는 대면, 일정은 따로 연락드려요.</span></span></label>
+      </div>
+      <div class="field">
+        <label for="message">하고 싶은 말 <span class="muted" style="font-weight:500">(선택)</span></label>
+        <textarea id="message" name="message" maxlength="1000" placeholder="제안하면서 가장 막혔던 점, 기대하는 기능을 남겨 주세요."></textarea>
+      </div>
+      <div class="hp" aria-hidden="true"><label>웹사이트<input name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <div class="field" id="f-consent">
+        <label class="check"><input type="checkbox" id="consent" name="consent"><span><b>[필수] 개인정보 수집·이용에 동의합니다.</b>
+          <details class="more"><summary>자세히 보기</summary>
+            수집 항목: 이름, 휴대폰 번호, 이메일(선택), 작가 단계, 관심 기능, 테스트 참여 여부, 남긴 메시지, 신청 시각·접속 IP<br>
+            이용 목적: 베타 오픈 안내, 사용 테스트 연락, 중복·부정 신청 방지<br>
+            보유 기간: 베타 종료 후 6개월 이내 파기 (요청 시 즉시 파기)<br>
+            동의를 거부할 수 있으며, 거부 시 베타 신청이 제한됩니다. <a class="link" href="/privacy">개인정보 처리방침</a>
+          </details></span></label>
+        <div class="msg">개인정보 수집·이용에 동의해 주세요.</div>
+      </div>
+
+      <button class="btn btn-accent submit" type="submit" id="submitBtn">베타 신청하기</button>
+      <div class="form-err notice n-err" id="formErr"></div>
+    </form>
+  </div>
+
+  <div id="doneView" class="done hide">
+    <div class="ok"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1 style="font-size:clamp(28px,4vw,40px);letter-spacing:-.03em">신청이 완료됐어요!</h1>
+    <p class="muted" style="margin-top:8px">베타 소식과 테스트 일정을 남겨 주신 번호로 알려 드릴게요. 고맙습니다.</p>
+    <dl class="receipt" id="receipt"></dl>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <a class="btn btn-accent" href="/studio">기다리는 동안 써 보기 →</a>
+      <a class="btn btn-ghost" href="/">홈으로</a>
+    </div>
+  </div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const { $, esc, confetti } = App;
+  const f = $('#applyForm');
+  const phone = $('#phone');
+  phone.addEventListener('input', () => {
+    const d = phone.value.replace(/\D/g, '').slice(0, 11);
+    phone.value = d.length < 4 ? d : d.length < 8 ? `${d.slice(0,3)}-${d.slice(3)}` : d.length === 10 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`;
+    $('#f-phone').classList.remove('invalid');
+  });
+  ['name', 'email'].forEach(id => $('#' + id).addEventListener('input', () => $('#f-' + id).classList.remove('invalid')));
+  $('#consent').addEventListener('change', () => $('#f-consent').classList.remove('invalid'));
+
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = f.name.value.trim(), digits = f.phone.value.replace(/\D/g, ''), email = f.email.value.trim();
+    let ok = true;
+    if (name.length < 2) { $('#f-name').classList.add('invalid'); ok = false; }
+    if (!/^01[016789]\d{7,8}$/.test(digits)) { $('#f-phone').classList.add('invalid'); ok = false; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('#f-email').classList.add('invalid'); ok = false; }
+    if (!f.consent.checked) { $('#f-consent').classList.add('invalid'); ok = false; }
+    if (!ok) { f.querySelector('.invalid input')?.focus(); return; }
+
+    const payload = {
+      name, phone: digits, email,
+      stage: f.stage.value,
+      interests: [...f.querySelectorAll('input[name=interest]:checked')].map(i => i.value).join(', '),
+      poc: f.poc.checked ? 'Y' : 'N',
+      message: f.message.value.trim(),
+      consent: 'true', website: f.website.value,
+      page: location.href, ref: document.referrer || '',
+      vid: (() => { try { return localStorage.getItem('esm.vid') || ''; } catch (_) { return ''; } })(),
+    };
+    const btn = $('#submitBtn'), err = $('#formErr');
+    btn.disabled = true; btn.textContent = '보내는 중…'; err.classList.remove('show');
+    try {
+      const res = await fetch('/api/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.ok) throw new Error(out.error || 'FAILED');
+      const masked = f.phone.value.replace(/^(\d{3})-?(\d{3,4})-?(\d{4})$/, (_, a, b, c) => `${a}-${'*'.repeat(b.length)}-${c}`);
+      $('#receipt').innerHTML = `<dt>이름</dt><dd>${esc(name)}</dd><dt>연락처</dt><dd>${esc(masked)}</dd><dt>단계</dt><dd>${esc(payload.stage)}</dd><dt>사용 테스트</dt><dd>${payload.poc === 'Y' ? '참여' : '안 함'}</dd>`;
+      $('#formView').classList.add('hide'); $('#doneView').classList.remove('hide');
+      scrollTo(0, 0); confetti();
+    } catch (ex) {
+      err.textContent = '전송에 실패했어요. 잠시 후 다시 시도해 주세요.' + (String(ex.message).startsWith('INVALID') ? ' (입력값을 확인해 주세요)' : '');
+      err.classList.add('show');
+    } finally {
+      btn.disabled = false; btn.textContent = '베타 신청하기';
+    }
+  });
+});
+</script>
+</body>
+</html>

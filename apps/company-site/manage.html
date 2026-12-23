@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>제안 관리 | 이모티콘 부업 매니저</title>
+<meta name="theme-color" content="#6d4aff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✎</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/assets/common.css">
+<style>
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .tl{list-style:none;border-left:3px solid var(--line);margin-left:8px;padding-left:18px}
+  .tl li{position:relative;padding:6px 0 14px}
+  .tl li::before{content:"";position:absolute;left:-26px;top:11px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--line)}
+  .tl li.done::before{background:var(--accent);border-color:var(--accent)}
+  .tl li.hot::before{background:var(--err);border-color:var(--err)}
+  .tl b{display:block}
+  .count{font-size:clamp(28px,6vw,42px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:600px){.two{grid-template-columns:1fr}}
+  .hist{border-left:3px solid #f0b3b9;padding-left:12px;margin-top:10px;font-size:.92em}
+</style>
+<script src="/assets/common.js" defer></script>
+</head>
+<body data-page="manage">
+<main class="wrap" id="app" style="padding-bottom:30px"><div class="page-head"><h1>제안 관리</h1><p>불러오는 중…</p></div></main>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const { $, $$, esc, Sets, Store, STATUS, Metrics, modal, toast, fmtDate, fmtDT, addDays, daysLeft, uid } = App;
+  const R = await (await fetch('/assets/rules-2026-12-23.json')).json();
+  const SUB = R.submission;
+  R.specs.other = { name: '기타 (움직이는·큰 이모티콘 등)' };
+  await Store.ready;
+  const app = $('#app');
+  const kindName = k => R.specs[k]?.name || k;
+  const toLocal = t => { if (!t) return ''; const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+  const toDate = t => t ? App.ymd(t) : '';
+  let timer;
+
+  function deadlines(s) {
+    const out = [];
+    if (s.submittedAt) {
+      out.push({ label: '제출', date: s.submittedAt, done: true });
+      const cancel = s.submittedAt + SUB.cancelHours * 3600e3;
+      out.push({ label: `취소 가능 시한 (${SUB.cancelHours}시간)`, date: cancel, done: Date.now() > cancel });
+      out.push({ label: `심사 확인 시작 (보통 ${SUB.reviewWeeks[0]}주)`, date: +addDays(s.submittedAt, SUB.reviewWeeks[0] * 7), done: !!(s.approvedAt || s.rejectedAt) });
+      out.push({ label: `심사 결과 확인 (보통 ~${SUB.reviewWeeks[1]}주)`, date: +addDays(s.submittedAt, SUB.reviewWeeks[1] * 7), done: !!(s.approvedAt || s.rejectedAt) });
+    }
+    if (s.approvedAt) {
+      out.push({ label: '승인', date: s.approvedAt, done: true });
+      out.push({ label: `제작 시작 마감 (승인 후 ${SUB.startDays}일)`, date: +addDays(s.approvedAt, SUB.startDays), done: !!s.productionStartedAt, key: 'start' });
+      out.push({ label: `제작 완료 마감 (승인 후 ${SUB.completeDays}일)`, date: +addDays(s.approvedAt, SUB.completeDays), done: !!s.completedAt, key: 'complete' });
+    }
+    if (s.rejectedAt) out.push({ label: '미승인 결과 받음', date: s.rejectedAt, done: true });
+    return out;
+  }
+  function urgent(s) {
+    return deadlines(s).filter(d => !d.done && d.key && daysLeft(d.date) <= SUB.warnDays);
+  }
+
+  function route() {
+    clearInterval(timer);
+    const p = location.hash.replace(/^#\/?/, '').split('/');
+    if (p[0] === 's' && p[1]) { const s = Sets.get(p[1]); if (s) return detail(s); }
+    if (p[0] === 'add') return addView();
+    list();
+  }
+
+  function list() {
+    const sets = Sets.list();
+    const hot = sets.flatMap(s => urgent(s).map(d => ({ s, d })));
+    const pending = sets.filter(s => s.submittedAt && Date.now() < s.submittedAt + SUB.cancelHours * 3600e3);
+    app.innerHTML = `<div class="page-head"><h1>제안 관리</h1><p>제출 후 일정, 심사 결과, 제작 마감, 반려·재제안 기록을 한곳에서 챙겨요.</p></div>
+      ${pending.map(s => `<div class="notice n-warn" style="margin-bottom:10px">⏱️ <b>${esc(s.title)}</b> 취소 가능 시한까지 <b>${hm(s.submittedAt + SUB.cancelHours * 3600e3 - Date.now())}</b> 남았어요.</div>`).join('')}
+      ${hot.map(({ s, d }) => `<div class="notice n-err" style="margin-bottom:10px">🔥 <b>${esc(s.title)}</b> ${esc(d.label)} — ${daysLeft(d.date) < 0 ? `${-daysLeft(d.date)}일 지남` : `D-${daysLeft(d.date)}`} (${fmtDate(d.date)})</div>`).join('')}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"><a class="btn btn-accent" href="/studio#/new">+ 새 세트 만들기</a><a class="btn btn-ghost" href="#/add">이미 낸 제안 기록 추가</a></div>
+      ${sets.length ? `<div class="grid">${sets.map(s => { const st = STATUS[s.status] || STATUS.draft; const next = deadlines(s).find(d => !d.done);
+        return `<a class="card row" href="#/s/${s.id}"><div><b>${esc(s.title)}</b> <span class="badge ${st[1]}">${st[0]}</span>${s.parentId ? ' <span class="badge b-gray">재제안</span>' : ''}<div class="small muted">${kindName(s.kind)}${next ? ` · 다음: ${esc(next.label)} ${fmtDate(next.date)}` : ''}</div></div><span class="link">열기 →</span></a>`; }).join('')}</div>`
+        : `<div class="card" style="text-align:center;padding:40px"><div style="font-size:40px">📮</div><p style="margin-top:8px">아직 관리할 제안이 없어요. 제작 도구에서 ZIP을 받거나, 이미 낸 제안을 기록해 보세요.</p></div>`}`;
+    if (pending.length) timer = setInterval(list, 30000);
+  }
+  const hm = ms => { ms = Math.max(0, ms); const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3), s = Math.floor(ms % 60e3 / 1e3); return `${h}시간 ${String(m).padStart(2, '0')}분 ${String(s).padStart(2, '0')}초`; };
+
+  function addView() {
+    app.innerHTML = `<div class="page-head"><a class="small muted" href="#/">← 목록</a><h1 style="margin-top:10px">이미 낸 제안 기록 추가</h1><p>다른 곳에서 준비해 이미 제출한 제안도 일정과 정산을 관리할 수 있어요.</p></div>
+      <form class="card" id="f">
+        <div class="field"><label>제안 이름</label><input type="text" name="title" required maxlength="40" placeholder="예: 말랑 고양이 1탄"></div>
+        <div class="field"><label>종류</label><select name="kind"><option value="still">멈춰있는 이모티콘</option><option value="mini">멈춰있는 미니</option><option value="other">기타 (움직이는·큰 이모티콘 등)</option></select></div>
+        <div class="field"><label>제출 시각</label><input type="datetime-local" name="sub"></div>
+        <button class="btn btn-accent">추가하기</button></form>`;
+    $('#f').addEventListener('submit', e => {
+      e.preventDefault(); const f = e.target;
+      const s = Sets.save({ id: uid(), title: f.title.value.trim(), kind: f.kind.value, createdAt: Date.now(), status: f.sub.value ? 'submitted' : 'draft', submittedAt: f.sub.value ? +new Date(f.sub.value) : null, answers: {}, rights: [], external: true });
+      location.hash = '#/s/' + s.id;
+    });
+  }
+
+  function detail(s) {
+    const st = STATUS[s.status] || STATUS.draft, dl = deadlines(s);
+    const cancelLeft = s.submittedAt ? s.submittedAt + SUB.cancelHours * 3600e3 - Date.now() : 0;
+    const parent = s.parentId && Sets.get(s.parentId);
+    const children = Sets.list().filter(x => x.parentId === s.id);
+    app.innerHTML = `<div class="page-head"><a class="small muted" href="#/">← 목록</a>
+      <h1 style="margin-top:10px">${esc(s.title)} <span class="badge ${st[1]}" style="vertical-align:middle">${st[0]}</span></h1>
+      <p>${kindName(s.kind)}${parent ? ` · <a class="link" href="#/s/${parent.id}">${esc(parent.title)}</a>의 재제안` : ''}</p></div>
+
+      ${s.submittedAt && cancelLeft > 0 ? `<div class="card" style="margin-bottom:14px;background:#fff6e2;border-color:#f3d79a"><span class="small"><b>취소 가능 시한</b>까지 남은 시간</span><div class="count" id="cd">${hm(cancelLeft)}</div><span class="small muted">${fmtDT(s.submittedAt + SUB.cancelHours * 3600e3)}까지 스튜디오에서 취소할 수 있어요.</span></div>` : ''}
+
+      <div class="grid g2" style="align-items:start">
+        <div class="card">
+          <h3 style="margin-bottom:12px">1. 제출 기록</h3>
+          <div class="field"><label>제출 시각</label><input type="datetime-local" id="subAt" value="${toLocal(s.submittedAt)}"></div>
+          ${!s.exportedAt && !s.external ? `<p class="small muted" style="margin-bottom:10px">아직 ZIP을 받지 않았어요. <a class="link" href="/studio#/s/${s.id}/check">제작 도구에서 점검·내보내기</a></p>` : ''}
+          <p class="small muted">제출 후 ${SUB.cancelHours}시간 안에만 취소할 수 있어요. 심사는 보통 ${SUB.reviewWeeks[0]}~${SUB.reviewWeeks[1]}주 걸리고, 개별 미승인 사유는 공개되지 않아요.</p>
+          <h3 style="margin:18px 0 10px">2. 심사 결과</h3>
+          <div class="opts" style="grid-template-columns:repeat(3,1fr)">
+            <label class="opt"><input type="radio" name="res" value="" ${!s.approvedAt && !s.rejectedAt ? 'checked' : ''}><span>⏳ 기다리는 중</span></label>
+            <label class="opt"><input type="radio" name="res" value="approved" ${s.approvedAt ? 'checked' : ''}><span>✅ 승인</span></label>
+            <label class="opt"><input type="radio" name="res" value="rejected" ${s.rejectedAt ? 'checked' : ''}><span>🙅 미승인</span></label>
+          </div>
+          <div id="resBox" style="margin-top:12px">
+            ${s.approvedAt ? `<div class="field"><label>승인일</label><input type="date" id="apAt" value="${toDate(s.approvedAt)}"></div>
+              <label class="check" style="margin-bottom:8px"><input type="checkbox" id="prodStart" ${s.productionStartedAt ? 'checked' : ''}><span>제작을 시작했어요 ${s.productionStartedAt ? `<span class="small muted">(${fmtDate(s.productionStartedAt)})</span>` : ''}</span></label>
+              <label class="check" style="margin-bottom:8px"><input type="checkbox" id="prodDone" ${s.completedAt ? 'checked' : ''}><span>제작을 완료했어요 ${s.completedAt ? `<span class="small muted">(${fmtDate(s.completedAt)})</span>` : ''}</span></label>
+              <div class="field" style="margin-top:8px"><label>출시일 (알게 되면)</label><input type="date" id="laAt" value="${toDate(s.launchedAt)}"></div>
+              <div class="notice n-info small">승인된 이미지와 콘셉트가 달라지면 제작이 중단될 수 있어요. 제출본 ZIP을 보관해 두세요.</div>
+              <div class="field" style="margin-top:12px"><label>출시 전 공개한 그림 수 <span class="muted" style="font-weight:500">(권장 ${SUB.prelaunchShareMax}개까지)</span></label><input type="number" id="shared" min="0" max="42" value="${s.sharedCount || 0}">${(s.sharedCount || 0) > SUB.prelaunchShareMax ? `<div class="notice n-warn small" style="margin-top:6px">출시 전 공개는 ${SUB.prelaunchShareMax}개까지 권장돼요.</div>` : ''}</div>
+              <a class="btn btn-sm btn-primary" href="/ledger#/add/${s.id}" style="margin-top:6px">정산 장부에 기록하기 →</a>` : ''}
+            ${s.rejectedAt ? `<div class="field"><label>결과 받은 날</label><input type="date" id="rjAt" value="${toDate(s.rejectedAt)}"></div>
+              <div class="field"><label>내가 추정하는 이유 <span class="muted" style="font-weight:500">(카카오는 개별 사유를 공개하지 않아요 — 단정하지 말고 추정만)</span></label><textarea id="guess" placeholder="예: 비슷한 콘셉트가 많았던 것 같음, 표정 차이가 약했음">${esc(s.rejection?.guess || '')}</textarea></div>
+              <div class="field"><label>다음에 고칠 점</label><textarea id="fix" placeholder="예: 캐릭터 비율 수정, 상황 다양화">${esc(s.rejection?.fix || '')}</textarea></div>
+              <button class="btn btn-sm btn-accent" id="resubmit">재제안 준비 시작</button>` : ''}
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px">일정</h3>
+          ${dl.length ? `<ul class="tl">${dl.map(d => { const left = daysLeft(d.date), hot = !d.done && d.key && left <= SUB.warnDays;
+            return `<li class="${d.done ? 'done' : hot ? 'hot' : ''}"><b>${esc(d.label)}</b><span class="small ${hot ? '' : 'muted'}" style="${hot ? 'color:var(--err);font-weight:700' : ''}">${fmtDate(d.date)} ${d.done ? '· 지남/완료' : left >= 0 ? `· D-${left}` : `· ${-left}일 지남`}</span></li>`; }).join('')}</ul>`
+            : '<p class="muted small">제출 시각을 기록하면 취소 시한과 심사·제작 일정을 보여 드려요.</p>'}
+          ${children.length ? `<h3 style="margin:16px 0 6px">재제안</h3>${children.map(c => `<a class="link" href="#/s/${c.id}">${esc(c.title)}</a><br>`).join('')}` : ''}
+          ${s.parentId && s.resubmitDiff ? `<div class="hist"><b>이전 제안과 달라진 점</b><br>그림: ${esc(s.resubmitDiff.art)}<br>콘셉트: ${esc(s.resubmitDiff.concept)}</div>` : ''}
+          ${s.history?.length ? `<h3 style="margin:16px 0 6px">반려 이력</h3>${s.history.map(h => `<div class="hist">${fmtDate(h.at)} · 추정: ${esc(h.guess || '-')}<br>고칠 점: ${esc(h.fix || '-')}</div>`).join('')}` : ''}
+        </div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">${!s.external ? `<a class="btn btn-ghost btn-sm" href="/studio#/s/${s.id}/arrange">제작 도구에서 열기</a>` : ''}<button class="btn btn-danger btn-sm" id="del">이 기록 지우기</button></div>`;
+
+    if (s.submittedAt && cancelLeft > 0) timer = setInterval(() => { const l = s.submittedAt + SUB.cancelHours * 3600e3 - Date.now(); if (l <= 0) return route(); $('#cd').textContent = hm(l); }, 1000);
+    const save = () => { Sets.save(s); route(); };
+    $('#subAt').addEventListener('change', e => { s.submittedAt = e.target.value ? +new Date(e.target.value) : null; if (s.submittedAt && ['draft', 'exported'].includes(s.status)) s.status = 'submitted'; Metrics.log('submitted', { set: s.id }); save(); });
+    $$('input[name=res]').forEach(r => r.addEventListener('change', () => {
+      if (r.value === 'approved') { s.approvedAt = s.approvedAt || Date.now(); s.rejectedAt = null; s.status = 'approved'; }
+      else if (r.value === 'rejected') { s.rejectedAt = s.rejectedAt || Date.now(); s.approvedAt = null; s.status = 'rejected'; }
+      else { s.approvedAt = s.rejectedAt = null; s.status = s.submittedAt ? 'submitted' : 'exported'; }
+      Metrics.log('result', { set: s.id, v: r.value }); save();
+    }));
+    $('#apAt')?.addEventListener('change', e => { s.approvedAt = +new Date(e.target.value); save(); });
+    $('#rjAt')?.addEventListener('change', e => { s.rejectedAt = +new Date(e.target.value); save(); });
+    $('#laAt')?.addEventListener('change', e => { s.launchedAt = e.target.value ? +new Date(e.target.value) : null; if (s.launchedAt) s.status = 'launched'; save(); });
+    $('#prodStart')?.addEventListener('change', e => { s.productionStartedAt = e.target.checked ? Date.now() : null; if (e.target.checked && s.status === 'approved') s.status = 'producing'; save(); });
+    $('#prodDone')?.addEventListener('change', e => { s.completedAt = e.target.checked ? Date.now() : null; if (e.target.checked) s.status = 'done'; save(); });
+    $('#shared')?.addEventListener('change', e => { s.sharedCount = +e.target.value; save(); });
+    ['guess', 'fix'].forEach(id => $('#' + id)?.addEventListener('input', e => { s.rejection = { ...(s.rejection || {}), [id]: e.target.value }; Sets.save(s); }));
+    $('#resubmit')?.addEventListener('click', e => {
+      e.currentTarget.outerHTML = `<div class="card" style="background:var(--c1);border-color:#d9d0ff;margin-top:8px" id="reBox"><b>재제안 준비</b><p class="small muted" style="margin:4px 0 10px">미승인 제안을 그대로 내거나 조합만 바꾸면 안 돼요. 이전 제안과 달라진 점을 적어야 시작할 수 있어요.</p>
+        <div class="field"><label for="dArt">바뀐 그림</label><textarea id="dArt" placeholder="예: 32개 중 20개를 새로 그림, 캐릭터 비율 변경"></textarea></div>
+        <div class="field"><label for="dCon">바뀐 콘셉트</label><textarea id="dCon" placeholder="예: 직장인 말투에서 학생 일상 콘셉트로 변경"></textarea></div>
+        <button class="btn btn-sm btn-accent" id="reGo">재제안 세트 만들기</button></div>`;
+      $('#reGo').addEventListener('click', async () => {
+        const art = $('#dArt').value.trim(), con = $('#dCon').value.trim();
+        if (art.length < 5 || con.length < 5) return toast('바뀐 그림과 콘셉트를 각각 5자 이상 적어 주세요');
+        s.history = [...(s.history || []), { at: s.rejectedAt, guess: s.rejection?.guess, fix: s.rejection?.fix }]; Sets.save(s);
+        const n = Sets.save({ id: uid(), parentId: s.id, kind: s.kind, title: s.title.replace(/ \(재제안\)$/, '') + ' (재제안)', createdAt: Date.now(), status: 'draft', margin: s.margin ?? .05, tolerance: s.tolerance ?? 38, iconIndex: 0,
+          answers: { resubmit: 'changed' }, rights: s.rights || [], aiMemo: '', resubmitDiff: { art, concept: con }, external: s.kind === 'other' });
+        Metrics.log('resubmit_start', { from: s.id });
+        await Store.flush();
+        location.href = n.kind === 'other' ? '/manage#/s/' + n.id : '/studio#/s/' + n.id + '/upload';
+      });
+    });
+    $('#del').addEventListener('click', async () => {
+      const r = await modal('<h2>이 기록을 지울까요?</h2><p>일정·결과 기록과 올린 그림이 이 기기에서 지워져요. 되돌릴 수 없어요.</p>', [{ label: '취소' }, { label: '지우기', danger: true, value: 'del' }]);
+      if (r === 'del') { Sets.remove(s.id); Store.set('img:' + s.id, []); location.hash = '#/'; }
+    });
+  }
+
+  window.addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+  route();
+});
+</script>
+</body>
+</html>

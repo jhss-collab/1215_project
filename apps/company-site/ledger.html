@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>손익·정산 | 이모티콘 부업 매니저</title>
+<meta name="theme-color" content="#6d4aff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✎</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/assets/common.css">
+<style>
+  .big{font-size:clamp(26px,5vw,36px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .bar{height:12px;border-radius:12px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),#7fe0c8)}
+  .neg{color:var(--err)}.pos{color:var(--ok)}
+  .form-row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end}
+  .form-row .field{margin:0}
+  @media (max-width:860px){.form-row{grid-template-columns:1fr 1fr}}
+</style>
+<script src="/assets/common.js" defer></script>
+</head>
+<body data-page="ledger">
+<main class="wrap" style="padding-bottom:30px">
+  <div class="page-head"><h1>손익·정산</h1><p>제작비와 실수령액을 기록해 남은 금액과 손익분기를 봐요. 배분율은 개별 계약에 따르므로 추정하지 않고, 입력한 실수령액만 계산해요.</p></div>
+
+  <div class="tabs" role="tablist"><button class="on" data-tab="calc">손익 계산</button><button data-tab="book">정산 장부</button></div>
+
+  <section id="tab-calc" style="padding:0">
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <h3 style="margin-bottom:12px">빠른 손익 계산</h3>
+        <div class="field"><label for="cSet">세트</label><select id="cSet"><option value="">전체</option></select></div>
+        <div class="field"><label for="cCost">제작비 합계 (원)</label><input type="number" id="cCost" min="0" step="1000" inputmode="numeric" placeholder="예: 300000 (태블릿·폰트·외주 등)"></div>
+        <div class="field"><label for="cNet">지금까지 실수령액 합계 (원)</label><input type="number" id="cNet" min="0" step="1000" inputmode="numeric" placeholder="예: 120000"></div>
+        <p class="small muted">장부에 기록이 있으면 자동으로 채워져요. 직접 바꿔 계산해 볼 수도 있어요.</p>
+      </div>
+      <div class="card" id="calcOut"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin-bottom:8px">원천세 3.3% 계산기</h3>
+      <p class="small muted" style="margin-bottom:10px">개인 창작자는 보통 원천세 3.3%를 뗀 금액을 받아요. 신고 판단은 국세청이나 세무사에게 확인하세요.</p>
+      <div class="form-row" style="grid-template-columns:1fr 1fr 1fr"><div class="field"><label for="tGross">지급 전 금액</label><input type="number" id="tGross" min="0" inputmode="numeric"></div><div class="field"><label>원천세 (3.3%)</label><input type="text" id="tTax" readonly></div><div class="field"><label>예상 실수령액</label><input type="text" id="tNet" readonly></div></div>
+    </div>
+  </section>
+
+  <section id="tab-book" class="hide" style="padding:0">
+    <div class="card" style="margin-bottom:14px">
+      <h3 style="margin-bottom:12px">기록 추가</h3>
+      <form id="addF" class="form-row">
+        <div class="field"><label>구분</label><select name="type"><option value="income">수익 (실수령액)</option><option value="expense">비용</option></select></div>
+        <div class="field"><label>세트</label><select name="set" id="bSet"><option value="">세트 없음</option></select></div>
+        <div class="field"><label id="mLbl">판매월</label><input type="month" name="month" required></div>
+        <div class="field"><label>금액 (원)</label><input type="number" name="amount" min="0" required inputmode="numeric"></div>
+        <div class="field"><label>메모</label><input type="text" name="memo" maxlength="60" placeholder="예: 3월 판매분"></div>
+        <button class="btn btn-accent">추가</button>
+      </form>
+      <p class="small muted" style="margin-top:10px">정산은 판매 다음 달에 금액이 공지되고 <b>다다음 달</b>에 지급돼요. 판매월을 넣으면 지급 예정월을 자동으로 보여 줘요. <a class="link" href="https://emoticonstudio.kakao.com/guide/process/launch" target="_blank" rel="noopener">원문 ↗</a></p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3>장부</h3><div style="display:flex;gap:6px"><button class="btn btn-sm btn-ghost" id="sample">예시 데이터 넣기</button><button class="btn btn-sm btn-primary" id="csv">CSV 받기</button></div></div>
+      <div class="tbl-wrap"><table class="tbl" id="tbl"></table></div>
+    </div>
+  </section>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const { $, $$, esc, won, Store, Sets, uid, download, toast, Metrics } = App;
+  await Store.ready;
+  const L = () => Store.get('ledger', []);
+  const saveL = v => Store.set('ledger', v);
+  const payMonth = m => { if (!m) return ''; const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + 2, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+  const setName = id => Sets.get(id)?.title || (id ? '(지운 세트)' : '-');
+  const sets = Sets.list();
+  const opts = sets.map(s => `<option value="${s.id}">${esc(s.title)}</option>`).join('');
+  $('#cSet').insertAdjacentHTML('beforeend', opts); $('#bSet').insertAdjacentHTML('beforeend', opts);
+
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => { $$('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); ['calc', 'book'].forEach(t => $('#tab-' + t).classList.toggle('hide', t !== b.dataset.tab)); history.replaceState(null, '', b.dataset.tab === 'book' ? '#book' : '#'); }));
+  const m = location.hash.match(/^#\/add\/(.+)$/);
+  if (location.hash === '#book' || m) $('[data-tab=book]').click();
+  if (m) { $('#bSet').value = m[1]; }
+
+  /* 손익 계산 */
+  let touched = false;
+  function fillCalc() {
+    if (touched) return;
+    const id = $('#cSet').value, rows = L().filter(r => !id || r.set === id);
+    const cost = rows.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0), net = rows.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0);
+    if (rows.length) { $('#cCost').value = cost; $('#cNet').value = net; }
+  }
+  function calc() {
+    const cost = +$('#cCost').value || 0, net = +$('#cNet').value || 0, left = net - cost, toBE = Math.max(0, cost - net);
+    const pct = cost ? Math.min(100, Math.round(net / cost * 100)) : (net ? 100 : 0);
+    $('#calcOut').innerHTML = `<span class="small muted">남은 금액 (실수령 − 제작비)</span><div class="big ${left < 0 ? 'neg' : 'pos'}">${left < 0 ? '−' : ''}${won(Math.abs(left))}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div><span class="small muted">제작비 회수 ${pct}%</span>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <span class="small muted">손익분기까지</span><div class="big" style="font-size:24px">${toBE ? won(toBE) + ' 더 필요' : '넘었어요 🎉'}</div>
+      <p class="small muted" style="margin-top:8px">실수령액은 카카오와의 개별 계약 배분율과 원천세가 반영된, 실제로 받은 금액을 넣어 주세요.</p>`;
+  }
+  $('#cSet').addEventListener('change', () => { touched = false; fillCalc(); calc(); });
+  ['cCost', 'cNet'].forEach(id => $('#' + id).addEventListener('input', () => { touched = true; calc(); Metrics.log('calc'); }));
+  $('#tGross').addEventListener('input', e => { const g = +e.target.value || 0, t = Math.floor(g * 0.033 / 10) * 10; $('#tTax').value = won(t); $('#tNet').value = won(g - t); });
+
+  /* 장부 */
+  $('#addF').type.addEventListener('change', e => $('#mLbl').textContent = e.target.value === 'income' ? '판매월' : '지출월');
+  function table() {
+    const rows = L().sort((a, b) => (b.month || '').localeCompare(a.month || ''));
+    const inc = rows.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0), exp = rows.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
+    $('#tbl').innerHTML = rows.length ? `<thead><tr><th>구분</th><th>세트</th><th>판매·지출월</th><th>지급 예정월</th><th style="text-align:right">금액</th><th>메모</th><th></th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${r.type === 'income' ? '<span class="badge b-ok">수익</span>' : '<span class="badge b-err">비용</span>'}</td><td>${esc(setName(r.set))}</td><td>${esc(r.month)}</td><td>${r.type === 'income' ? esc(payMonth(r.month)) : '-'}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${won(r.amount)}</td><td>${esc(r.memo)}</td><td><button class="btn btn-sm btn-ghost" data-del="${r.id}">삭제</button></td></tr>`).join('')}
+      <tr><td colspan="4"><b>합계</b></td><td style="text-align:right"><b class="${inc - exp < 0 ? 'neg' : 'pos'}">${won(inc - exp)}</b><div class="small muted">수익 ${won(inc)} · 비용 ${won(exp)}</div></td><td colspan="2"></td></tr></tbody>`
+      : '<tbody><tr><td class="muted">아직 기록이 없어요. 위에서 추가하거나 예시 데이터를 넣어 보세요.</td></tr></tbody>';
+    $$('[data-del]').forEach(b => b.addEventListener('click', () => { saveL(L().filter(r => r.id !== b.dataset.del)); table(); touched = false; fillCalc(); calc(); }));
+  }
+  $('#addF').addEventListener('submit', e => {
+    e.preventDefault(); const f = e.target;
+    saveL([...L(), { id: uid(), type: f.type.value, set: f.set.value, month: f.month.value, amount: Math.round(+f.amount.value), memo: f.memo.value.trim(), at: Date.now() }]);
+    Metrics.log('ledger_add', { type: f.type.value });
+    f.amount.value = ''; f.memo.value = ''; table(); touched = false; fillCalc(); calc(); toast('기록했어요');
+  });
+  $('#sample').addEventListener('click', () => {
+    const now = new Date(), mm = k => { const d = new Date(now.getFullYear(), now.getMonth() - k, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+    saveL([...L(), { id: uid(), type: 'expense', set: '', month: mm(6), amount: 89000, memo: '(예시) 드로잉 앱·폰트', sample: true },
+      ...[5, 4, 3, 2].map((k, i) => ({ id: uid(), type: 'income', set: '', month: mm(k), amount: [42000, 31500, 22800, 18900][i], memo: '(예시) 판매분', sample: true }))]);
+    table(); touched = false; fillCalc(); calc(); toast('예시 데이터를 넣었어요. 삭제 버튼으로 지울 수 있어요.');
+  });
+  $('#csv').addEventListener('click', () => {
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [['구분', '세트', '판매·지출월', '지급 예정월', '금액', '메모'], ...L().map(r => [r.type === 'income' ? '수익' : '비용', setName(r.set), r.month, r.type === 'income' ? payMonth(r.month) : '', r.amount, r.memo])];
+    download(`정산장부_${App.ymd(Date.now())}.csv`, '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+    Metrics.log('csv');
+  });
+  table(); fillCalc(); calc();
+});
+</script>
+</body>
+</html>
