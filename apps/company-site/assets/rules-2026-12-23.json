@@ -1,0 +1,147 @@
+{
+  "version": "2026-12-23",
+  "checkedOn": "2026년 12월 23일",
+  "principle": "원문이 모호하면 더 엄격한 쪽으로 해석한다. 제품 설계용 해석이며 법률 자문이 아니다. 승인 여부는 카카오가 재량으로 정한다.",
+  "sources": [
+    { "title": "카카오 이모티콘 스튜디오 운영 원칙", "url": "https://emoticonstudio.kakao.com/guideline/2026" },
+    { "title": "이모티콘 스튜디오 이용약관 (2026년 9월 29일 시행)", "url": "https://emoticonstudio.kakao.com/terms/20260929" },
+    { "title": "작가 안내서", "url": "https://emoticonstudio.kakao.com/guide" },
+    { "title": "제안·심사 안내", "url": "https://emoticonstudio.kakao.com/guide/process/proposal" },
+    { "title": "출시·정산 안내", "url": "https://emoticonstudio.kakao.com/guide/process/launch" }
+  ],
+  "specs": {
+    "still": {
+      "name": "멈춰있는 이모티콘", "count": 32, "size": 360, "maxKB": 150,
+      "icon": { "size": 78, "maxKB": 16, "separate": true },
+      "url": "https://emoticonstudio.kakao.com/guide/image/still"
+    },
+    "mini": {
+      "name": "멈춰있는 미니", "count": 42, "size": 180, "maxKB": 100,
+      "icon": { "separate": false, "note": "42개 중 1개를 지정하면 아이콘은 자동 생성" },
+      "url": "https://emoticonstudio.kakao.com/guide/image/still-mini"
+    },
+    "common": "PNG, 투명 배경, RGB, 72dpi"
+  },
+  "questions": [
+    {
+      "id": "ai_image", "group": "AI 사용",
+      "q": "그림을 만들 때 생성형 AI(이미지 생성, AI 보정 등)를 쓴 적이 있나요?",
+      "help": "AI가 그린 그림, AI로 고친 그림, AI 그림을 따라 그리거나 수정한 경우가 모두 해당해요. 크기 조절이나 이 앱의 색상 기준 배경 제거는 생성형 AI가 아니에요.",
+      "options": [
+        { "v": "none", "label": "쓰지 않았어요 (직접 그림)", "level": "ok" },
+        { "v": "made", "label": "AI가 만든 그림이 있어요", "level": "block", "why": "운영 원칙이 생성형 AI를 활용한 제안을 제한해요." },
+        { "v": "traced", "label": "AI 그림을 따라 그리거나 고쳤어요", "level": "block", "why": "'활용해 제작된'에 해당할 수 있어 더 엄격하게 차단해요." }
+      ]
+    },
+    {
+      "id": "ai_text", "group": "AI 사용",
+      "q": "아이디어나 문구를 정할 때 AI를 쓴 적이 있나요?",
+      "help": "허용 여부가 원문에 명시되지 않았어요. 쓴 경우 직접 새로 쓰기를 권하고, 사용 내용을 기록해 두세요.",
+      "options": [
+        { "v": "no", "label": "아니요", "level": "ok" },
+        { "v": "yes", "label": "네, 아이디어·문구에만 썼어요", "level": "warn", "why": "허용 여부가 명시되지 않았어요. 문구는 직접 새로 쓰고, 어떻게 썼는지 아래 메모에 남겨 두세요.", "memo": true }
+      ]
+    },
+    {
+      "id": "others_assets", "group": "권리",
+      "q": "다른 사람의 캐릭터, 사진, 폰트를 허락 없이 쓴 부분이 있나요?",
+      "help": "무료 폰트도 상업적 이용·이모티콘 사용 허락 범위를 확인해야 해요. 권리 증빙 목록에 근거를 적어 두세요.",
+      "options": [
+        { "v": "no", "label": "없어요 (전부 직접 만들었거나 허락받음)", "level": "ok" },
+        { "v": "yes", "label": "있어요", "level": "block", "why": "다른 사람의 권리를 허락 없이 쓰면 제안할 수 없어요." },
+        { "v": "unsure", "label": "잘 모르겠어요", "level": "block", "why": "확인되지 않으면 더 엄격하게 차단해요. 권리 증빙 목록에서 소재별 근거를 확인하세요." }
+      ]
+    },
+    {
+      "id": "similar", "group": "권리",
+      "q": "다른 작품과 캐릭터, 동작, 구도가 실질적으로 비슷한가요?",
+      "options": [
+        { "v": "no", "label": "아니요", "level": "ok" },
+        { "v": "yes", "label": "비슷한 부분이 있어요", "level": "block", "why": "다른 작품과 실질적으로 비슷하면 차단해요." }
+      ]
+    },
+    {
+      "id": "person", "group": "권리",
+      "q": "허락 없이 다른 사람의 얼굴·이름·목소리를 쓰거나, 유명인이 연상되나요?",
+      "options": [
+        { "v": "no", "label": "아니요", "level": "ok" },
+        { "v": "yes", "label": "네", "level": "block", "why": "초상·성명 등 다른 사람의 권리와 관련돼 차단해요." }
+      ]
+    },
+    {
+      "id": "parody", "group": "권리",
+      "q": "영화·만화 장면이나 안무를 따라 한 그림이 있나요?",
+      "options": [
+        { "v": "no", "label": "아니요", "level": "ok" },
+        { "v": "common", "label": "있지만 누구나 흔히 쓰는 표현이에요", "level": "warn", "why": "흔히 쓰는 표현이라고 답해 경고로 낮췄어요. 특정 작품이 떠오르면 고치세요." },
+        { "v": "yes", "label": "특정 작품 장면이나 안무를 따라 했어요", "level": "block", "why": "특정 작품의 장면·안무를 따라 하면 차단해요." }
+      ]
+    },
+    {
+      "id": "trademark", "group": "권리",
+      "q": "이모티콘 이름이나 작가명이 등록상표·유명 상호와 같거나 비슷한가요?",
+      "help": "특허청 키프리스(kipris.or.kr)에서 이름을 검색해 보세요.",
+      "options": [
+        { "v": "checked", "label": "상표 검색해 봤고 겹치지 않아요", "level": "ok" },
+        { "v": "unchecked", "label": "아직 검색해 보지 않았어요", "level": "warn", "why": "제출 전에 키프리스에서 이름을 검색해 보세요." },
+        { "v": "yes", "label": "비슷한 상표·상호가 있어요", "level": "block", "why": "등록상표나 유명 상호와 같거나 비슷하면 차단해요." }
+      ]
+    },
+    {
+      "id": "brand", "group": "권리",
+      "q": "회사 로고·캐릭터, 광고 문구, 기업 협업이나 단체 홍보가 들어 있나요?",
+      "options": [
+        { "v": "no", "label": "아니요", "level": "ok" },
+        { "v": "yes", "label": "네", "level": "block", "why": "홍보 목적은 일반 제안이 아니라 브랜드 이모티콘 경로를 이용해야 해요." }
+      ]
+    },
+    {
+      "id": "harmful", "group": "표현",
+      "q": "노골적 성적 표현, 특정 집단 비하, 범죄·마약·도박 조장, 자해 묘사가 있나요?",
+      "options": [
+        { "v": "no", "label": "없어요", "level": "ok" },
+        { "v": "yes", "label": "있어요", "level": "block", "why": "운영 원칙상 제안할 수 없는 표현이에요." }
+      ]
+    },
+    {
+      "id": "slang", "group": "표현",
+      "q": "욕설, 자조적·과장된 표현, 뜻이 여러 개인 신조어가 있나요?",
+      "options": [
+        { "v": "no", "label": "없어요", "level": "ok" },
+        { "v": "yes", "label": "있어요", "level": "warn", "why": "예외 허용은 카카오 검토에 달려 있어요. 꼭 필요한 표현인지 다시 보세요." }
+      ]
+    },
+    {
+      "id": "sensitive", "group": "표현",
+      "q": "정치, 종교, 죽음, 재난 소재가 있나요?",
+      "options": [
+        { "v": "no", "label": "없어요", "level": "ok" },
+        { "v": "respectful", "label": "있지만 조롱·공격·가볍게 다루지 않았어요", "level": "warn", "why": "민감한 소재라 심사에서 엄격히 볼 수 있어요." },
+        { "v": "mock", "label": "조롱하거나 가볍게 다룬 부분이 있어요", "level": "block", "why": "민감한 소재를 조롱·공격·가볍게 다루면 차단해요." }
+      ]
+    },
+    {
+      "id": "resubmit", "group": "제출",
+      "q": "이전에 미승인된 제안을 다시 내는 건가요?",
+      "options": [
+        { "v": "new", "label": "처음 내는 제안이에요", "level": "ok" },
+        { "v": "changed", "label": "다시 내지만 그림과 콘셉트를 바꿨어요", "level": "ok" },
+        { "v": "same", "label": "거의 그대로이거나 조합만 바꿨어요", "level": "block", "why": "미승인 제안을 그대로 내거나 조합만 바꾸면 안 돼요. 제안 관리에서 바뀐 점을 적어 주세요." }
+      ]
+    },
+    {
+      "id": "age", "group": "제출",
+      "q": "제안하는 분이 만 14세 이상인가요?",
+      "options": [
+        { "v": "adult", "label": "네, 만 14세 이상이에요", "level": "ok" },
+        { "v": "minor_ok", "label": "만 14세 미만이고 법정대리인 동의를 받았어요", "level": "ok" },
+        { "v": "minor", "label": "만 14세 미만이고 아직 동의를 받지 않았어요", "level": "block", "why": "만 14세 미만은 법정대리인 동의가 필요해요." }
+      ]
+    }
+  ],
+  "situations": ["인사", "감사", "축하", "응원", "사과", "좋아요·동의", "거절·싫어요", "놀람", "슬픔", "화남", "기쁨·신남", "궁금함", "잘 자", "밥 먹자", "부탁", "칭찬", "위로", "기다림", "피곤함", "사랑·하트"],
+  "submission": {
+    "cancelHours": 24, "reviewWeeks": [2, 4], "startDays": 30, "completeDays": 180, "warnDays": 7, "prelaunchShareMax": 4
+  },
+  "falseAnswerNotice": "점검 질문에 사실과 다르게 답하면, 출시 후에도 판매 중지와 손해배상 책임이 생길 수 있어요."
+}
