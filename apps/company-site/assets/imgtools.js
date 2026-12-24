@@ -29,40 +29,86 @@
     return { blob: await toBlob(c), w, h, origType: file.type, origName: file.name, origKB: Math.round(file.size / 1024) };
   }
 
-  /* 가장자리에서 이어진 단색 배경만 지움 (그림 안쪽 흰 눈동자 등은 남김) */
-  function removeBackground(imgData, tolerance = 38) {
-    const { data, width: w, height: h } = imgData;
-    // 테두리 픽셀의 중앙값을 배경색으로
-    const rs = [], gs = [], bs = [];
-    const sample = (x, y) => { const i = (y * w + x) * 4; if (data[i + 3] > 200) { rs.push(data[i]); gs.push(data[i + 1]); bs.push(data[i + 2]); } };
-    for (let x = 0; x < w; x += 2) { sample(x, 0); sample(x, h - 1); }
-    for (let y = 0; y < h; y += 2) { sample(0, y); sample(w - 1, y); }
-    if (!rs.length) return { removed: 0 };
-    const med = a => a.sort((p, q) => p - q)[a.length >> 1];
-    const br = med(rs), bg = med(gs), bb = med(bs);
-    const tol2 = tolerance * tolerance, soft2 = (tolerance * 1.6) ** 2;
-    const dist2 = i => { const dr = data[i] - br, dg = data[i + 1] - bg, db = data[i + 2] - bb; return dr * dr + dg * dg + db * db; };
-    const seen = new Uint8Array(w * h);
-    const stack = [];
-    for (let x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x); }
-    for (let y = 0; y < h; y++) { stack.push(y * w, y * w + w - 1); }
-    let removed = 0;
-    while (stack.length) {
-      const p = stack.pop();
-      if (seen[p]) continue; seen[p] = 1;
-      const i = p * 4;
-      if (data[i + 3] === 0) { /* 이미 투명 */ }
-      else {
-        const d = dist2(i);
-        if (d > soft2) continue;
-        if (d <= tol2) { data[i + 3] = 0; removed++; }
-        else { data[i + 3] = Math.min(data[i + 3], Math.round(255 * (Math.sqrt(d) - tolerance) / (tolerance * .6))); continue; }
+  /* 종이 배경 지우기 (생성형 AI 아님, 색상 비교만)
+   * 가장자리에서 시작해 종이 색을 따라 번지며 지운다. 선으로 닫힌 안쪽은 남는다.
+   * 따라온 종이 색을 조금씩 갱신해 그림자가 져도 이어서 지우고, 작은 먼지를 없애고,
+   * 밝은 종이면 그림 안쪽의 누런 종이색을 흰색으로 맞춘다. strength: 0(안 지움)~100
+   * 워커에서도 그대로 쓰도록 바깥 변수를 쓰지 않는다. */
+  function cut(image, strength) {
+    const w = image.width, h = image.height, d = image.data, n = w * h;
+    const bg = new Uint8Array(n), queue = new Int32Array(n);
+    const around = i => { const x = i % w; return [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]; };
+    let clear = 0;
+    for (let i = 0; i < n; i++) if (d[i * 4 + 3] < 10) clear++;
+    let removed = 0, color = null;
+    if (clear > n * 0.02) {
+      for (let i = 0; i < n; i++) bg[i] = d[i * 4 + 3] < 10 ? 1 : 0; // 이미 투명한 그림은 그대로
+    } else if (strength > 0) {
+      const edge = [];
+      for (let x = 0; x < w; x++) edge.push(x, (h - 1) * w + x);
+      for (let y = 1; y < h - 1; y++) edge.push(y * w, y * w + w - 1);
+      const paper = [0, 1, 2].map(k => edge.map(i => d[i * 4 + k]).sort((a, b) => a - b)[edge.length >> 1]);
+      color = `rgb(${paper.join(',')})`;
+      const limit = (10 + strength * 0.9) ** 2;
+      const est = new Float32Array(n * 3);
+      const far = (i, r, g, b) => (d[i * 4] - r) ** 2 + (d[i * 4 + 1] - g) ** 2 + (d[i * 4 + 2] - b) ** 2;
+      let head = 0, tail = 0;
+      for (const i of edge) {
+        if (bg[i] || far(i, paper[0], paper[1], paper[2]) >= limit * 2) continue;
+        bg[i] = 1; for (let k = 0; k < 3; k++) est[i * 3 + k] = d[i * 4 + k]; queue[tail++] = i;
       }
-      const x = p % w, y = (p / w) | 0;
-      if (x > 0) stack.push(p - 1); if (x < w - 1) stack.push(p + 1);
-      if (y > 0) stack.push(p - w); if (y < h - 1) stack.push(p + w);
+      while (head < tail) {
+        const i = queue[head++], r = est[i * 3], g = est[i * 3 + 1], b = est[i * 3 + 2];
+        for (const j of around(i)) {
+          if (j < 0 || j >= n || bg[j] || far(j, r, g, b) >= limit) continue;
+          bg[j] = 1;
+          est[j * 3] = r * 0.95 + d[j * 4] * 0.05; est[j * 3 + 1] = g * 0.95 + d[j * 4 + 1] * 0.05; est[j * 3 + 2] = b * 0.95 + d[j * 4 + 2] * 0.05;
+          queue[tail++] = j;
+        }
+      }
+      // 작은 점과 먼지 제거
+      const seen = bg.slice(), smallest = Math.max(30, n * 0.0002);
+      for (let s = 0; s < n; s++) {
+        if (seen[s]) continue;
+        head = 0; tail = 0; queue[tail++] = s; seen[s] = 1;
+        while (head < tail) for (const j of around(queue[head++])) if (j >= 0 && j < n && !seen[j]) { seen[j] = 1; queue[tail++] = j; }
+        if (tail < smallest) for (let i = 0; i < tail; i++) bg[queue[i]] = 1;
+      }
+      // 밝은 종이면 그림 안쪽의 종이색을 흰색으로
+      if (Math.min(...paper) > 110 && Math.max(...paper) - Math.min(...paper) < 50) {
+        for (let i = 0; i < n; i++) {
+          if (bg[i]) continue;
+          const p = i * 4;
+          for (let k = 0; k < 3; k++) d[p + k] = Math.min(255, (d[p + k] * 258) / paper[k]);
+          if (Math.min(d[p], d[p + 1], d[p + 2]) > 222) d[p] = d[p + 1] = d[p + 2] = 255;
+        }
+      }
     }
-    return { removed, color: `rgb(${br},${bg},${bb})` };
+    for (let i = 0; i < n; i++) {
+      if (bg[i]) { if (d[i * 4 + 3]) removed++; d[i * 4 + 3] = 0; continue; }
+      if (around(i).some(j => j >= 0 && j < n && bg[j])) d[i * 4 + 3] = Math.min(d[i * 4 + 3], 140); // 가장자리 부드럽게
+    }
+    return { image, removed, color };
+  }
+
+  /* 계산은 워커(화면과 따로 도는 일꾼)에서. 안 되면 화면에서 직접 */
+  let worker = null, seq = 0;
+  function cutAsync(image, strength) {
+    try {
+      if (!worker) {
+        const src = `${cut.toString()}\nonmessage = e => { const { id, image, strength } = e.data; const r = cut(image, strength); postMessage({ id, ...r }, [r.image.data.buffer]); };`;
+        worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      }
+    } catch (_) { worker = null; }
+    if (!worker) return Promise.resolve(cut(image, strength));
+    const w = worker, id = ++seq;
+    return new Promise(resolve => {
+      const done = () => { w.removeEventListener('message', onMsg); w.removeEventListener('error', onErr); };
+      const onMsg = e => { if (e.data.id !== id) return; done(); resolve(e.data); };
+      const onErr = () => { done(); worker = null; resolve(cut(image, strength)); };
+      w.addEventListener('message', onMsg); w.addEventListener('error', onErr);
+      w.postMessage({ id, image, strength }, [image.data.buffer]);
+    });
   }
 
   function contentBox(imgData, alphaMin = 12) {
@@ -138,7 +184,11 @@
     wx.drawImage(bmp, 0, 0); bmp.close?.();
     let data = wx.getImageData(0, 0, work.width, work.height);
     let bgInfo = null;
-    if (opts.removeBg) { bgInfo = removeBackground(data, opts.tolerance ?? 38); wx.putImageData(data, 0, 0); }
+    if (opts.removeBg) {
+      const r = await cutAsync(data, opts.strength ?? opts.tolerance ?? 40);
+      data = r.image; bgInfo = { removed: r.removed, color: r.color };
+      wx.putImageData(data, 0, 0);
+    }
     const box = contentBox(data);
     const S = opts.size, inner = Math.round(S * (1 - 2 * (opts.margin ?? 0.05)));
     const scale = Math.min(inner / box.w, inner / box.h);
@@ -222,5 +272,5 @@
     return new Blob([...parts, ...central, end], { type: 'application/zip' });
   }
 
-  window.ImgTools = { normalizeUpload, processOne, iconFrom, makeZip, readPngInfo, withDpi, yieldUI, removeBackground, contentBox, crc32, crcDone };
+  window.ImgTools = { normalizeUpload, processOne, iconFrom, makeZip, readPngInfo, withDpi, yieldUI, cut, cutAsync, contentBox, crc32, crcDone };
 })();

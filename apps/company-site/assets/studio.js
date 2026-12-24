@@ -89,8 +89,8 @@
     { v: 'ai', label: 'AI로 만들었거나, AI 그림을 따라 그렸어요', allow: false, why: '카카오는 생성형 AI를 활용한 이모티콘 제안을 제한해요. 제출용으로는 담을 수 없으니, 직접 새로 그린 그림을 올려 주세요.' },
     { v: 'other', label: '다른 사람의 그림이나 캐릭터예요', allow: false, why: '다른 사람의 그림이나 캐릭터는 허락 없이 제출할 수 없어요. 직접 만든 캐릭터로 시작해 보세요.' },
   ];
-  const START_STRENGTH = 35;
-  const tolOf = v => Math.round(10 + v * 0.8); // 세기 0~100 → 배경 지우기 민감도
+  const START_STRENGTH = 40;
+  const tolOf = v => v; // 세기 0~100 그대로 배경 지우기에 전달
   const Q = { item: null, mine: false, strength: START_STRENGTH, own: '', dark: false, busy: false, removed: null, job: 0 };
 
   function currentSet() {
@@ -203,7 +203,7 @@
     $('#keep')?.addEventListener('click', () => {
       const imgs = getImgs(set.id);
       if (imgs.length >= spec(set).count) return;
-      const item = { ...Q.item, own: Q.own, tolerance: tolOf(Q.strength), situation: sitOf(set).name };
+      const item = { ...Q.item, own: Q.own, strength: tolOf(Q.strength), situation: sitOf(set).name };
       imgs.push(item); setImgs(set.id, imgs);
       set.sit = nextSit(set.sit, imgs);
       if (Q.own === 'me' && !set.answers?.ai_image) { set.answers = { ...(set.answers || {}), ai_image: 'none' }; }
@@ -290,7 +290,7 @@
 
   async function processItem(set, item) {
     const sp = spec(set);
-    const r = await ImgTools.processOne(item.src, { size: sp.size, maxKB: sp.maxKB, margin: set.margin ?? 0.05, removeBg: item.removeBg, tolerance: set.tolerance ?? 38, outline: item.outline });
+    const r = await ImgTools.processOne(item.src, { size: sp.size, maxKB: sp.maxKB, margin: set.margin ?? 0.05, removeBg: item.removeBg, strength: item.strength ?? set.tolerance ?? 40, outline: item.outline });
     item.out = r.blob; item.outKB = +(r.blob.size / 1024).toFixed(1); item.reduced = r.reduced; item.analysis = r.analysis; item.empty = r.empty; item.bgInfo = r.bgInfo;
     item.errors = []; item.warns = [];
     const info = await ImgTools.readPngInfo(r.blob);
@@ -326,7 +326,7 @@
       ${!s.countOk ? `<div class="notice n-warn" style="margin-bottom:14px">${sp.name}은(는) <b>${sp.count}장</b>이 필요해요. ${imgs.length < sp.count ? `<a class="link" href="#/s/${set.id}/upload">${sp.count - imgs.length}장 더 올리기</a>` : `${imgs.length - sp.count}장을 지워 주세요.`}</div>` : ''}
       <div class="toolbar">
         <label>여백 <input type="range" id="margin" min="0" max="20" step="1" value="${Math.round((set.margin ?? .05) * 100)}"><span id="mv">${Math.round((set.margin ?? .05) * 100)}%</span></label>
-        <label>배경 지우기 민감도 <input type="range" id="tol" min="10" max="90" step="2" value="${set.tolerance ?? 38}"><span id="tv">${set.tolerance ?? 38}</span></label>
+        <label>배경 지우기 세기 <input type="range" id="tol" min="5" max="95" step="2" value="${set.tolerance ?? 38}"><span id="tv">${set.tolerance ?? 38}</span></label>
         <button class="btn btn-sm btn-ghost" id="bgAll">모든 그림 배경 지우기</button>
         <span id="busy" class="small muted"></span>
       </div>
@@ -369,7 +369,7 @@
     };
     let mt;
     $('#margin').addEventListener('input', e => { $('#mv').textContent = e.target.value + '%'; clearTimeout(mt); mt = setTimeout(() => { set.margin = e.target.value / 100; Sets.save(set); reprocessAll(); }, 500); });
-    $('#tol').addEventListener('input', e => { $('#tv').textContent = e.target.value; clearTimeout(mt); mt = setTimeout(() => { set.tolerance = +e.target.value; Sets.save(set); reprocessAll(i => i.removeBg); }, 500); });
+    $('#tol').addEventListener('input', e => { $('#tv').textContent = e.target.value; clearTimeout(mt); mt = setTimeout(() => { set.tolerance = +e.target.value; Sets.save(set); const all = getImgs(set.id); all.forEach(i => delete i.strength); setImgs(set.id, all); reprocessAll(i => i.removeBg); }, 500); });
     $('#bgAll').addEventListener('click', () => { Metrics.log('bg_toggle', { on: true, all: true }); const imgs = getImgs(set.id); imgs.forEach(i => i.removeBg = true); setImgs(set.id, imgs); reprocessAll(); });
     $$('input[name=pv]').forEach(r => r.addEventListener('change', () => $('#preview').style.setProperty('--pv', r.value + 'px')));
     $$('[data-sit]').forEach(s => s.addEventListener('change', () => { const imgs = getImgs(set.id); imgs[s.dataset.sit].situation = s.value; setImgs(set.id, imgs); }));
