@@ -45,13 +45,12 @@
   .pain{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .pain .card h3{font-size:1.1em;margin:8px 0 6px}
   .pain .card p{color:var(--muted);font-size:.94em}
-  .flow{counter-reset:f;display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+  .flow{counter-reset:f;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   .flow li{list-style:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 14px;position:relative}
   .flow li::before{counter-increment:f;content:counter(f);display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--c1);color:var(--accent-ink);font-weight:800;font-size:14px;margin-bottom:10px}
   .flow b{display:block;font-size:.98em}
   .flow span{font-size:.84em;color:var(--muted);line-height:1.5;display:block;margin-top:4px}
-  @media (max-width:1000px){.flow{grid-template-columns:repeat(4,1fr)}}
-  @media (max-width:640px){.flow{grid-template-columns:1fr 1fr}.pain{grid-template-columns:1fr}}
+  @media (max-width:640px){.flow{grid-template-columns:1fr}.pain{grid-template-columns:1fr}}
   .pages{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
   .pg{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;transition:transform .2s,box-shadow .2s}
   .pg:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
@@ -147,18 +146,15 @@
     <div class="wrap">
       <div class="sec-head reveal">
         <small>HOW IT WORKS</small>
-        <h2>7단계로 끝까지</h2>
-        <p>1~5단계는 제작 도구에서, 6~7단계는 제안 관리와 손익·정산에서 이어져요.</p>
+        <h2>세 단계면 돼요</h2>
+        <p>처음부터 32장을 준비하지 않아도 돼요. 한 장부터 시작해서 하나씩 채워요.</p>
       </div>
       <ol class="flow">
-        <li class="reveal"><b>종류 선택</b><span>멈춰있는 이모티콘 32개 또는 미니 42개</span></li>
-        <li class="reveal"><b>그림 올리기</b><span>직접 그린 파일이나 손그림 사진을 한 번에</span></li>
-        <li class="reveal"><b>자동 정리</b><span>크기·여백·용량·투명 배경, 라이트·다크 미리보기</span></li>
-        <li class="reveal"><b>규정 점검</b><span>자동 검사 + 권리·표현·AI 사용 질문</span></li>
-        <li class="reveal"><b>내보내기</b><span>오류가 없으면 번호 붙은 PNG와 아이콘 ZIP</span></li>
-        <li class="reveal"><b>직접 제출</b><span>안내대로 스튜디오에 올리고 제출일 기록</span></li>
-        <li class="reveal"><b>결과 관리</b><span>승인이면 마감·정산, 반려면 고친 점 기록</span></li>
+        <li class="reveal"><b>올리기</b><span>그림 한 장을 올리면 배경이 지워지고 채팅방에 바로 보여요. "직접 그린 그림인가요?"만 답하면 담겨요.</span></li>
+        <li class="reveal"><b>채우기</b><span>1/32부터 시작해요. 다음에 그릴 상황을 친구 대사와 함께 하나씩 알려 드려요.</span></li>
+        <li class="reveal"><b>받기</b><span>32장이 차면 남은 규정 질문에 답하고 ZIP을 받아 스튜디오에 직접 제출해요.</span></li>
       </ol>
+      <p class="small muted reveal" style="margin-top:14px">제출한 뒤에는 <a class="link" href="/manage">제안 관리</a>에서 심사·제작 일정을, <a class="link" href="/ledger">손익·정산</a>에서 수익을 챙겨요.</p>
     </div>
   </section>
 
@@ -171,8 +167,8 @@
       <div class="pages">
         <a class="pg reveal" href="/studio">
           <div class="emo">🎨</div><h3>제작 도구</h3>
-          <p>그림을 올려 제출용 파일을 만들어요.</p>
-          <ul><li>여러 장 업로드, 끌어서 순서 바꾸기</li><li>규격 자동 변환과 그림별 오류 표시</li><li>단색 종이 배경 지우기 (되돌리기 가능)</li><li>빠진 상황 목록, 권리 증빙 목록</li><li>규정 점검 후 ZIP 내보내기</li></ul>
+          <p>한 장부터 시작해 32장을 채워요.</p>
+          <ul><li>그림 한 장 올리면 채팅방에 바로 미리보기</li><li>종이 배경 지우기, 규격 자동 맞춤</li><li>친구 대사로 다음 상황 추천, 32칸 채우기</li><li>다 차면 규정 점검 후 ZIP 받기</li></ul>
           <span class="go">제작 도구 열기 →</span>
         </a>
         <a class="pg reveal" href="/manage">
