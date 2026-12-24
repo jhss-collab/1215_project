@@ -26,23 +26,25 @@
     freeUrls();
     const parts = location.hash.replace(/^#\/?/, '').split('/');
     if (parts[0] === 'new') return viewNew();
+    if (parts[0] === 'sets') return viewList();
     if (parts[0] === 's' && parts[1]) {
       const set = Sets.get(parts[1]);
       if (!set) { location.hash = '#/'; return; }
+      Store.set('currentSet', set.id);
       const step = parts[2] || 'upload';
       if (step === 'upload') return viewUpload(set);
       if (step === 'arrange') return viewArrange(set);
       if (step === 'check') return viewCheck(set);
       if (step === 'export') return viewExport(set);
     }
-    return viewList();
+    return viewQuick();
   }
 
   function head(set, step, title, desc) {
     const i = STEPS.findIndex(s => s[0] === step);
     return `<div class="page-head">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <a href="#/" class="small muted">← 내 세트 목록</a>
+        <a href="#/sets" class="small muted">← 내 세트 목록</a>
         <button class="help-btn" data-help="${step}">🙋 막혔어요</button>
       </div>
       <p class="small" style="margin-top:12px"><span class="badge b-info">${esc(spec(set).name)} · ${spec(set).count}개</span> <b>${esc(set.title)}</b></p>
@@ -56,7 +58,7 @@
   /* ---------- 목록 ---------- */
   function viewList() {
     const sets = Sets.list();
-    app().innerHTML = `<div class="page-head"><h1>제작 도구</h1><p>직접 그린 그림을 제출용 파일로 바꿔요. 그림은 이 기기 안에서만 처리돼요.</p></div>
+    app().innerHTML = `<div class="page-head"><a href="#/" class="small muted">← 한 장씩 담기로</a><h1 style="margin-top:10px">내 세트 목록</h1><p>세트를 여러 개 만들거나, 미니 이모티콘(42개)을 만들 때 써요.</p></div>
       <div style="margin-bottom:18px"><a class="btn btn-accent" href="#/new">+ 새 세트 만들기</a></div>
       ${sets.length ? `<div class="setlist">${sets.map(s => {
         const n = getImgs(s.id).length, st = App.STATUS[s.status] || App.STATUS.draft;
@@ -69,9 +71,146 @@
     }));
   }
 
+
+  /* ---------- 한 장씩 담기 (기본 첫 화면) ---------- */
+  const OWN = [
+    { v: 'me', label: '네, 직접 그렸어요', allow: true },
+    { v: 'ai', label: 'AI로 만들었거나, AI 그림을 따라 그렸어요', allow: false, why: '카카오는 생성형 AI를 활용한 이모티콘 제안을 제한해요. 제출용으로는 담을 수 없으니, 직접 새로 그린 그림을 올려 주세요.' },
+    { v: 'other', label: '다른 사람의 그림이나 캐릭터예요', allow: false, why: '다른 사람의 그림이나 캐릭터는 허락 없이 제출할 수 없어요. 직접 만든 캐릭터로 시작해 보세요.' },
+  ];
+  const START_STRENGTH = 35;
+  const tolOf = v => Math.round(10 + v * 0.8); // 세기 0~100 → 배경 지우기 민감도
+  const Q = { item: null, mine: false, strength: START_STRENGTH, own: '', dark: false, busy: false, removed: null, job: 0 };
+
+  function currentSet() {
+    let set = Sets.get(Store.get('currentSet'));
+    if (!set) set = Sets.list().find(s => s.status === 'draft' && s.kind === 'still');
+    if (!set) {
+      set = Sets.save({ id: uid(), kind: 'still', title: '내 첫 이모티콘', createdAt: Date.now(), status: 'draft', margin: 0.05, tolerance: 38, iconIndex: 0, answers: {}, rights: [{ item: '원본 그림 파일', basis: '직접 그림', note: '' }, { item: '폰트', basis: '', note: '' }], aiMemo: '', rulesVersion: RULES.version });
+      Metrics.log('set_create', { set: set.id, kind: 'still', quick: true });
+    }
+    Store.set('currentSet', set.id);
+    return set;
+  }
+
+  async function quickRender(set) {
+    if (!Q.item) return;
+    const id = ++Q.job; Q.busy = true; paintQuick(set);
+    Q.item.removeBg = Q.strength > 0;
+    const saved = set.tolerance; set.tolerance = tolOf(Q.strength);
+    try { await processItem(set, Q.item); } catch (_) { Q.item.errors = ['그림을 처리하지 못했어요. 다시 올려 주세요.']; }
+    set.tolerance = saved;
+    if (id !== Q.job) return;
+    Q.busy = false; paintQuick(set);
+  }
+
+  async function viewQuick() {
+    const set = currentSet();
+    if (!Q.item) {
+      try {
+        const blob = await (await fetch('/assets/sample.svg')).blob();
+        const n = await ImgTools.normalizeUpload(new File([blob], 'sample.svg', { type: 'image/svg+xml' }));
+        Q.item = { id: uid(), name: '예시 그림', src: n.blob, removeBg: true, outline: 0, situation: '' };
+        Q.mine = false; quickRender(set);
+      } catch (_) {}
+    }
+    paintQuick(set);
+  }
+
+  function paintQuick(set) {
+    if (location.hash.replace(/^#\/?/, '')) return; // 다른 화면으로 이동했으면 그리지 않음
+    const sp = spec(set), imgs = getImgs(set.id), full = imgs.length >= sp.count;
+    const it = Q.item, own = OWN.find(o => o.v === Q.own);
+    const problem = Q.mine && !Q.busy && it?.errors?.length ? it.errors[0] : '';
+    const canKeep = Q.mine && !Q.busy && it?.out && !it.errors?.length && own?.allow && !full;
+    const slots = Array.from({ length: sp.count }, (_, i) => imgs[i]);
+    const y = scrollY;
+    app().innerHTML = `
+      <div class="page-head" style="padding-bottom:8px">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span class="small muted">${esc(sp.name)} · <a class="link" href="#/sets" style="font-weight:600">내 세트 목록</a></span><button class="help-btn" data-help="quick">🙋 막혔어요</button></div>
+        <h1 style="margin-top:12px">낙서 한 장이<br>이모티콘이 돼요</h1>
+        <p>${Q.mine ? '채팅방에서는 이렇게 보여요.' : Q.kept ? '잘 담겼어요. 다음 그림도 올려 보세요.' : '종이에 그린 그림도 괜찮아요. 먼저 한 장만 올려 보세요.'}</p>
+      </div>
+      <div class="quick-stage">
+        <div class="paper">${it ? `<img src="${url(it.src)}" alt="원본 그림">` : ''}<span>${Q.mine ? '내 그림' : Q.kept ? '담은 그림' : '예시 그림'}</span></div>
+        <div class="chat ${Q.dark ? 'dark' : 'light'}" style="--pv:120px">
+          <div style="text-align:right;margin-bottom:6px"><button class="btn btn-sm btn-ghost" id="darkBtn" aria-pressed="${Q.dark}">${Q.dark ? '☀️ 밝은 방으로' : '🌙 어두운 방으로'}</button></div>
+          <div><span class="bubble">오늘 저녁 뭐 먹을까?</span></div>
+          <div class="me">${it?.out ? `<img src="${url(it.out)}" alt="채팅방에 보낸 이모티콘">` : '<span class="small muted">그림을 다듬는 중…</span>'}</div>
+        </div>
+      </div>
+      <input type="file" id="qfile" accept="image/png,image/jpeg,image/webp" hidden>
+      <p class="privacy-pill" style="margin:4px 0 14px">🔒 그림은 이 기기 안에서만 처리하고 서버로 보내지 않아요</p>
+      ${!Q.mine ? `<button class="btn btn-accent btn-block" id="pick" ${full ? 'disabled' : ''}>${Q.kept ? '다음 그림 올리기' : '내 그림 올리기'}</button>` : `
+      <div class="card" style="margin-bottom:14px">
+        <label class="lbl" for="str" style="display:flex;justify-content:space-between"><span>배경 지우기 세기</span><span>${Q.strength}${Q.busy ? ' · 다듬는 중…' : ''}</span></label>
+        <input type="range" id="str" min="0" max="100" value="${Q.strength}" style="width:100%;accent-color:var(--accent)">
+        <p class="small muted">배경이 남으면 올리고, 그림까지 지워지면 내려 주세요. 0이면 지우지 않아요.</p>
+        ${problem ? `<div class="notice n-warn" style="margin-top:10px">${esc(problem)}</div>` : ''}
+        <fieldset style="border:0;margin-top:14px"><legend class="lbl">직접 그린 그림인가요?</legend>
+          <div class="q" style="padding:0;border:0;margin:0"><div class="ans">${OWN.map(o => `<label class="${Q.own === o.v ? 'sel' : ''}"><input type="radio" name="own" value="${o.v}" ${Q.own === o.v ? 'checked' : ''}><span>${o.label}</span></label>`).join('')}</div></div>
+        </fieldset>
+        ${own && !own.allow ? `<div class="notice n-err" style="margin-top:10px">${own.why}</div>` : ''}
+        <button class="btn btn-accent btn-block" id="keep" style="margin-top:14px" ${canKeep ? '' : 'disabled'}>이모티콘으로 담기</button>
+        <button class="btn btn-ghost btn-block" id="pick" style="margin-top:8px">다른 그림 고르기</button>
+      </div>`}
+      <section style="padding:24px 0 0" id="tray">
+        <h2 style="font-size:1.2em;letter-spacing:-.02em">${full ? `${sp.count}장을 다 모았어요 🎉` : imgs.length ? `${imgs.length}장 모았어요. ${sp.count}장까지 ${sp.count - imgs.length}장 남았어요` : `아직 담은 그림이 없어요 (0/${sp.count})`}</h2>
+        ${full ? `<div class="notice n-ok" style="margin:10px 0">이제 규정 질문에 답하고 제출용 ZIP을 받을 수 있어요.</div><a class="btn btn-primary btn-block" href="#/s/${set.id}/check">제출 준비하기 →</a>` : imgs.length ? `<p class="small muted" style="margin:4px 0 10px">한 장씩 더 그려서 담아 보세요.</p>` : ''}
+        ${Q.removed ? `<div class="notice n-info" style="margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>그림 한 장을 뺐어요.</span><button class="btn btn-sm btn-ghost" id="undo">되돌리기</button></div>` : ''}
+        <ul class="slots">${slots.map((im, i) => `<li class="${im ? 'on' : ''}">${im ? `<button data-rm="${i}" aria-label="${i + 1}번 그림 빼기"><img src="${url(im.out)}" alt="${i + 1}번"></button>` : i + 1}</li>`).join('')}</ul>
+        ${imgs.length ? `<p class="small muted" style="margin-top:8px">담은 그림을 누르면 뺄 수 있어요. 이 브라우저에만 저장돼요.</p>` : ''}
+        <p class="small" style="margin-top:14px"><a class="link" href="#/s/${set.id}/upload">여러 장 한 번에 올리기</a> · <a class="link" href="#/s/${set.id}/arrange">순서·세부 조정</a></p>
+      </section>`;
+    scrollTo(0, y);
+    bindQuick(set);
+  }
+
+  function bindQuick(set) {
+    $$('[data-help]').forEach(b => b.addEventListener('click', () => { Metrics.log('help', { step: 'quick' }); modal('<h2>이렇게 하면 돼요</h2><p>① <b>내 그림 올리기</b>를 누르고 그린 그림 한 장을 골라요. 종이에 그려 찍은 사진도 돼요.<br>② 배경이 남으면 세기를 올리고, 그림까지 지워지면 내려요.<br>③ "직접 그린 그림인가요?"에 답하고 <b>이모티콘으로 담기</b>를 눌러요.<br>④ 32장이 차면 규정 질문에 답하고 ZIP을 받아요.</p>'); }));
+    const input = $('#qfile');
+    $$('#pick').forEach(b => b.addEventListener('click', () => input.click()));
+    input.addEventListener('change', async () => {
+      const f = input.files[0]; input.value = ''; if (!f) return;
+      try {
+        if (!set.startedAt) { set.startedAt = Date.now(); Sets.save(set); Metrics.log('upload_start', { set: set.id }); }
+        const n = await ImgTools.normalizeUpload(f);
+        Q.item = { id: uid(), name: f.name, src: n.blob, origType: n.origType, origKB: n.origKB, removeBg: true, outline: 0, situation: '' };
+        Q.mine = true; Q.kept = false; Q.own = ''; Q.strength = START_STRENGTH; Q.removed = null; Q.t0 = performance.now();
+        await quickRender(set);
+        Metrics.log('first_preview', { ms: Math.round(performance.now() - Q.t0) });
+        scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (_) { toast('이 파일은 열 수 없어요. PNG나 JPG로 올려 주세요.'); }
+    });
+    $('#darkBtn')?.addEventListener('click', () => { Q.dark = !Q.dark; paintQuick(set); });
+    let t;
+    $('#str')?.addEventListener('input', e => { Q.strength = +e.target.value; Q.adjusted = (Q.adjusted || 0) + 1; clearTimeout(t); t = setTimeout(() => quickRender(set), 150); });
+    $$('input[name=own]').forEach(r => r.addEventListener('change', () => { Q.own = r.value; paintQuick(set); }));
+    $('#keep')?.addEventListener('click', () => {
+      const imgs = getImgs(set.id);
+      if (imgs.length >= spec(set).count) return;
+      const item = { ...Q.item, own: Q.own, tolerance: tolOf(Q.strength) };
+      imgs.push(item); setImgs(set.id, imgs);
+      if (Q.own === 'me' && !set.answers?.ai_image) { set.answers = { ...(set.answers || {}), ai_image: 'none' }; }
+      Sets.save(set);
+      Metrics.log('keep', { set: set.id, n: imgs.length, adjusted: Q.adjusted || 0 });
+      Q.mine = false; Q.kept = true; Q.own = ''; Q.adjusted = 0; Q.removed = null;
+      Q.item = { ...item }; // 방금 담은 그림을 미리보기에 남겨 둠
+      paintQuick(set);
+      document.getElementById('tray')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $$('[data-rm]').forEach(b => b.addEventListener('click', () => {
+      const imgs = getImgs(set.id), k = +b.dataset.rm;
+      Q.removed = { at: k, item: imgs[k] }; imgs.splice(k, 1); setImgs(set.id, imgs); paintQuick(set);
+    }));
+    $('#undo')?.addEventListener('click', () => {
+      if (!Q.removed) return; const imgs = getImgs(set.id); imgs.splice(Q.removed.at, 0, Q.removed.item); setImgs(set.id, imgs.slice(0, spec(set).count)); Q.removed = null; paintQuick(set);
+    });
+  }
+
   /* ---------- 1. 종류 선택 ---------- */
   function viewNew() {
-    app().innerHTML = `<div class="page-head"><a href="#/" class="small muted">← 내 세트 목록</a><h1 style="margin-top:10px">어떤 이모티콘을 만들까요?</h1><p>지금은 멈춰있는 종류만 지원해요.</p></div>
+    app().innerHTML = `<div class="page-head"><a href="#/sets" class="small muted">← 내 세트 목록</a><h1 style="margin-top:10px">어떤 이모티콘을 만들까요?</h1><p>지금은 멈춰있는 종류만 지원해요.</p></div>
       <form id="newForm">
         <div class="kind">
           <label><input type="radio" name="kind" value="still" checked><div class="card"><div style="font-size:30px">🙂</div><h3>멈춰있는 이모티콘</h3><p class="muted small">32개 · 360×360px · 150KB 이하<br>아이콘 78×78px 따로 1개</p></div></label>
