@@ -139,7 +139,7 @@
       ]
     }
   ],
-  "situations": ["인사", "감사", "축하", "응원", "사과", "좋아요·동의", "거절·싫어요", "놀람", "슬픔", "화남", "기쁨·신남", "궁금함", "잘 자", "밥 먹자", "부탁", "칭찬", "위로", "기다림", "피곤함", "사랑·하트"],
+  "situations": [{"name": "안녕", "friend": "왔어?"}, {"name": "고마워", "friend": "이거 네 거 챙겨뒀어"}, {"name": "미안해", "friend": "너 또 늦었지?"}, {"name": "축하해", "friend": "나 합격했어!"}, {"name": "좋아", "friend": "오늘 떡볶이 어때?"}, {"name": "웃겨", "friend": "나 방금 문을 당겼는데 미는 문이었어"}, {"name": "슬퍼", "friend": "오늘 약속 취소래"}, {"name": "화나", "friend": "네 푸딩 내가 먹었어"}, {"name": "놀람", "friend": "나 내일 이사 가"}, {"name": "졸려", "friend": "벌써 자?"}, {"name": "배고파", "friend": "밥 먹었어?"}, {"name": "피곤해", "friend": "오늘 어땠어?"}, {"name": "출근", "friend": "어디야?"}, {"name": "퇴근", "friend": "아직 회사야?"}, {"name": "화이팅", "friend": "나 내일 발표야"}, {"name": "잘 자", "friend": "나 먼저 잘게"}, {"name": "뭐 해?", "friend": "심심하다"}, {"name": "알겠어", "friend": "7시까지 와"}, {"name": "잠깐만", "friend": "출발했어?"}, {"name": "부탁해", "friend": "뭐 도와줄까?"}, {"name": "보고 싶어", "friend": "우리 언제 보지?"}, {"name": "최고", "friend": "내가 저녁 해놨어"}, {"name": "부끄러워", "friend": "너 노래 진짜 잘하더라"}, {"name": "멘붕", "friend": "과제 오늘까지래"}, {"name": "심심해", "friend": "주말에 뭐 해?"}, {"name": "기다릴게", "friend": "조금 늦을 것 같아"}, {"name": "가는 중", "friend": "언제 와?"}, {"name": "생일 축하", "friend": "나 오늘 생일이야"}, {"name": "안 돼", "friend": "한 입만"}, {"name": "사랑해", "friend": "오늘도 고생했어"}, {"name": "응원해", "friend": "다시 해보려고"}, {"name": "또 봐", "friend": "오늘 재밌었어"}],
   "submission": {
     "cancelHours": 24, "reviewWeeks": [2, 4], "startDays": 30, "completeDays": 180, "warnDays": 7, "prelaunchShareMax": 4
   },

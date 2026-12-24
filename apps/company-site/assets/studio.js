@@ -20,6 +20,17 @@
   const getImgs = id => Store.get(imgKey(id), []);
   const setImgs = (id, arr) => Store.set(imgKey(id), arr);
   const spec = set => RULES.specs[set.kind];
+  const SIT_NAMES = () => RULES.situations.map(x => x.name);
+  /* 아직 담지 않은 다음 상황 (from 다음부터 한 바퀴) */
+  function nextSit(from, imgs) {
+    const used = new Set(imgs.map(i => i.situation).filter(Boolean)), L = RULES.situations.length;
+    for (let k = 1; k <= L; k++) { const j = ((from ?? -1) + k) % L; if (!used.has(RULES.situations[j].name)) return j; }
+    return Math.max(0, from ?? 0);
+  }
+  function sitOf(set) {
+    if (set.sit == null || set.sit >= RULES.situations.length) { set.sit = nextSit(-1, getImgs(set.id)); Sets.save(set); }
+    return RULES.situations[set.sit];
+  }
 
   /* ---------- 라우터 ---------- */
   async function route() {
@@ -124,6 +135,7 @@
     const problem = Q.mine && !Q.busy && it?.errors?.length ? it.errors[0] : '';
     const canKeep = Q.mine && !Q.busy && it?.out && !it.errors?.length && own?.allow && !full;
     const slots = Array.from({ length: sp.count }, (_, i) => imgs[i]);
+    const now = sitOf(set);
     const y = scrollY;
     app().innerHTML = `
       <div class="page-head" style="padding-bottom:8px">
@@ -135,14 +147,15 @@
         <div class="paper">${it ? `<img src="${url(it.src)}" alt="원본 그림">` : ''}<span>${Q.mine ? '내 그림' : Q.kept ? '담은 그림' : '예시 그림'}</span></div>
         <div class="chat ${Q.dark ? 'dark' : 'light'}" style="--pv:120px">
           <div style="text-align:right;margin-bottom:6px"><button class="btn btn-sm btn-ghost" id="darkBtn" aria-pressed="${Q.dark}">${Q.dark ? '☀️ 밝은 방으로' : '🌙 어두운 방으로'}</button></div>
-          <div><span class="bubble">오늘 저녁 뭐 먹을까?</span></div>
+          <div><span class="bubble">${esc((Q.kept && RULES.situations.find(x => x.name === it?.situation)?.friend) || now.friend)}</span></div>
           <div class="me">${it?.out ? `<img src="${url(it.out)}" alt="채팅방에 보낸 이모티콘">` : '<span class="small muted">그림을 다듬는 중…</span>'}</div>
         </div>
       </div>
       <input type="file" id="qfile" accept="image/png,image/jpeg,image/webp" hidden>
       <p class="privacy-pill" style="margin:4px 0 14px">🔒 그림은 이 기기 안에서만 처리하고 서버로 보내지 않아요</p>
-      ${!Q.mine ? `<button class="btn btn-accent btn-block" id="pick" ${full ? 'disabled' : ''}>${Q.kept ? '다음 그림 올리기' : '내 그림 올리기'}</button>` : `
+      ${!Q.mine ? `<button class="btn btn-accent btn-block" id="pick" ${full ? 'disabled' : ''}>${Q.kept ? `‘${esc(now.name)}’ 그림 올리기` : '내 그림 올리기'}</button>${!full ? `<p class="small muted" style="margin-top:8px;text-align:center">지금 그릴 상황: <b>‘${esc(now.name)}’</b> — 친구가 “${esc(now.friend)}”라고 할 때 보낼 그림 · <button class="link" id="otherSit" style="font-size:inherit">다른 상황</button></p>` : ''}` : `
       <div class="card" style="margin-bottom:14px">
+        <p class="small" style="margin-bottom:12px">이 그림의 상황: <b>‘${esc(now.name)}’</b> <button class="link" id="otherSit" style="font-size:inherit">다른 상황으로</button></p>
         <label class="lbl" for="str" style="display:flex;justify-content:space-between"><span>배경 지우기 세기</span><span>${Q.strength}${Q.busy ? ' · 다듬는 중…' : ''}</span></label>
         <input type="range" id="str" min="0" max="100" value="${Q.strength}" style="width:100%;accent-color:var(--accent)">
         <p class="small muted">배경이 남으면 올리고, 그림까지 지워지면 내려 주세요. 0이면 지우지 않아요.</p>
@@ -156,9 +169,9 @@
       </div>`}
       <section style="padding:24px 0 0" id="tray">
         <h2 style="font-size:1.2em;letter-spacing:-.02em">${full ? `${sp.count}장을 다 모았어요 🎉` : imgs.length ? `${imgs.length}장 모았어요. ${sp.count}장까지 ${sp.count - imgs.length}장 남았어요` : `아직 담은 그림이 없어요 (0/${sp.count})`}</h2>
-        ${full ? `<div class="notice n-ok" style="margin:10px 0">이제 규정 질문에 답하고 제출용 ZIP을 받을 수 있어요.</div><a class="btn btn-primary btn-block" href="#/s/${set.id}/check">제출 준비하기 →</a>` : imgs.length ? `<p class="small muted" style="margin:4px 0 10px">한 장씩 더 그려서 담아 보세요.</p>` : ''}
+        ${full ? `<div class="notice n-ok" style="margin:10px 0">이제 규정 질문에 답하고 제출용 ZIP을 받을 수 있어요.</div><a class="btn btn-primary btn-block" href="#/s/${set.id}/check">제출 준비하기 →</a>` : ''}
         ${Q.removed ? `<div class="notice n-info" style="margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>그림 한 장을 뺐어요.</span><button class="btn btn-sm btn-ghost" id="undo">되돌리기</button></div>` : ''}
-        <ul class="slots">${slots.map((im, i) => `<li class="${im ? 'on' : ''}">${im ? `<button data-rm="${i}" aria-label="${i + 1}번 그림 빼기"><img src="${url(im.out)}" alt="${i + 1}번"></button>` : i + 1}</li>`).join('')}</ul>
+        <ul class="slots">${slots.map((im, i) => `<li class="${im ? 'on' : ''}">${im ? `<button data-rm="${i}" aria-label="${esc(im.situation || i + 1 + '번')} 그림 빼기" title="${esc(im.situation || '')}"><img src="${url(im.out)}" alt="${esc(im.situation || i + 1 + '번')}"></button>` : i + 1}</li>`).join('')}</ul>
         ${imgs.length ? `<p class="small muted" style="margin-top:8px">담은 그림을 누르면 뺄 수 있어요. 이 브라우저에만 저장돼요.</p>` : ''}
         <p class="small" style="margin-top:14px"><a class="link" href="#/s/${set.id}/upload">여러 장 한 번에 올리기</a> · <a class="link" href="#/s/${set.id}/arrange">순서·세부 조정</a></p>
       </section>`;
@@ -182,6 +195,7 @@
         scrollTo({ top: 0, behavior: 'smooth' });
       } catch (_) { toast('이 파일은 열 수 없어요. PNG나 JPG로 올려 주세요.'); }
     });
+    $('#otherSit')?.addEventListener('click', () => { set.sit = nextSit(set.sit, getImgs(set.id)); Sets.save(set); Metrics.log('other_sit'); paintQuick(set); });
     $('#darkBtn')?.addEventListener('click', () => { Q.dark = !Q.dark; paintQuick(set); });
     let t;
     $('#str')?.addEventListener('input', e => { Q.strength = +e.target.value; Q.adjusted = (Q.adjusted || 0) + 1; clearTimeout(t); t = setTimeout(() => quickRender(set), 150); });
@@ -189,8 +203,9 @@
     $('#keep')?.addEventListener('click', () => {
       const imgs = getImgs(set.id);
       if (imgs.length >= spec(set).count) return;
-      const item = { ...Q.item, own: Q.own, tolerance: tolOf(Q.strength) };
+      const item = { ...Q.item, own: Q.own, tolerance: tolOf(Q.strength), situation: sitOf(set).name };
       imgs.push(item); setImgs(set.id, imgs);
+      set.sit = nextSit(set.sit, imgs);
       if (Q.own === 'me' && !set.answers?.ai_image) { set.answers = { ...(set.answers || {}), ai_image: 'none' }; }
       Sets.save(set);
       Metrics.log('keep', { set: set.id, n: imgs.length, adjusted: Q.adjusted || 0 });
@@ -336,7 +351,7 @@
       <div class="thumb"><img src="${url(im.out)}" alt="${esc(im.name)}" loading="lazy"></div>
       <div class="meta"><span title="${esc(im.name)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(im.name)}</span><span>${im.outKB}KB</span></div>
       <div class="issues">${(im.errors || []).map(e => `<div style="color:var(--err)">● ${esc(e)}</div>`).join('')}${(im.warns || []).map(e => `<div style="color:var(--warn)">▲ ${esc(e)}</div>`).join('')}${!im.errors?.length && !im.warns?.length ? '<div style="color:var(--ok)">✓ 규격 맞음</div>' : ''}</div>
-      <select data-sit="${k}" aria-label="상황"><option value="">상황 고르기</option>${RULES.situations.map(s => `<option ${im.situation === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <select data-sit="${k}" aria-label="상황"><option value="">상황 고르기</option>${SIT_NAMES().map(s => `<option ${im.situation === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <div class="acts">
         <button data-act="left" data-k="${k}" aria-label="앞으로">←</button><button data-act="right" data-k="${k}" aria-label="뒤로">→</button>
         <button data-act="bg" data-k="${k}" class="${im.removeBg ? 'on' : ''}">${im.removeBg ? '원본 배경으로' : '배경 지우기'}</button>
@@ -395,7 +410,7 @@
   function viewCheck(set) {
     const ev = evaluate(set), imgs = getImgs(set.id);
     const used = new Set(imgs.map(i => i.situation).filter(Boolean));
-    const common = RULES.situations.slice(0, 10), missing = common.filter(x => !used.has(x));
+    const common = SIT_NAMES().slice(0, 10), missing = common.filter(x => !used.has(x));
     const groups = [...new Set(RULES.questions.map(q => q.group))];
     app().innerHTML = head(set, 'check', '규정 점검', '자동 검사 결과를 보고, 권리·표현·AI 사용 여부를 직접 답해 주세요.') + `
       <div class="notice n-info" style="margin-bottom:16px">규정 확인일 <b>${RULES.checkedOn}</b> · 원문이 모호하면 더 엄격한 쪽으로 해석했어요. 그림이 규정에 맞는지는 앱이 자동으로 판정하지 않아요. <a class="link" href="/guide">규정 안내·원문 링크</a></div>
