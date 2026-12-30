@@ -65,6 +65,47 @@
   .step b{display:block;font-size:17px;margin-top:6px}
   .step span{color:var(--muted);font-size:14px}
 
+  .viewer{max-width:900px;margin:0 auto}
+  .stage{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#efe6da;box-shadow:0 16px 40px rgba(80,60,30,.14)}
+  .stage{container-type:inline-size;background:radial-gradient(ellipse at 50% 40%,#f8f2ea 0%,#f1e9df 75%)}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;visibility:hidden;transition:opacity .35s;padding:4cqw 6cqw}
+  .slide.on{opacity:1;visibility:visible}
+  .s-kick{color:var(--muted);letter-spacing:.35em;font-size:1.2cqw}
+  .s-title{font-family:"Noto Serif KR",serif;font-weight:700;font-size:5.6cqw;line-height:1.2;margin:2cqw 0 1.6cqw;color:var(--ink)}
+  .s-sub{font-family:"Noto Serif KR",serif;font-style:italic;color:#8d877b;font-size:1.6cqw;margin:0 0 3cqw}
+  .s-card{display:flex;align-items:center;gap:1.8cqw;background:var(--card);border-radius:1.6cqw;padding:1.8cqw 2.4cqw;box-shadow:0 1cqw 3cqw rgba(80,60,30,.08);text-align:left}
+  .s-pill{background:var(--accent);color:#fff;font-weight:700;border-radius:99cqw;padding:.8cqw 1.6cqw;font-size:1.3cqw;white-space:nowrap}
+  .s-card p{margin:0;font-size:1.55cqw;color:var(--ink)}
+  .s-card small{display:block;font-size:1.1cqw;color:var(--muted)}
+  .s-label{border:.12cqw solid var(--accent);color:var(--accent);font-weight:700;letter-spacing:.3em;font-size:1.1cqw;padding:.5cqw 1.3cqw;border-radius:.3cqw}
+  .s-label.mt{margin-top:3cqw}
+  .s-h{font-family:"Noto Serif KR",serif;font-weight:700;font-size:3.8cqw;margin:1.6cqw 0 2.4cqw;color:var(--ink)}
+  .s-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;width:100%;text-align:left}
+  .s-col{background:var(--card);border-radius:1.6cqw;padding:1.6cqw 1.8cqw;box-shadow:0 .8cqw 2.4cqw rgba(80,60,30,.07)}
+  .s-colh{display:flex;gap:.9cqw;align-items:flex-start;border-bottom:.12cqw dashed var(--line);padding-bottom:1cqw;margin-bottom:.4cqw}
+  .s-colh .e{font-size:2.6cqw;line-height:1}
+  .s-colh b{font-size:1.45cqw;line-height:1.3;color:var(--ink)}
+  .s-colh i{display:block;font-style:normal;color:var(--accent);font-weight:800;font-size:1cqw}
+  .s-colh .t{margin-left:auto;background:var(--soft);border-radius:99cqw;padding:.2cqw .9cqw;font-size:1cqw;white-space:nowrap;color:var(--ink)}
+  .s-it{display:flex;gap:1cqw;align-items:center;padding:.65cqw 0}
+  .s-it u{flex:none;text-decoration:none;width:2.6cqw;height:2.6cqw;border-radius:50%;border:.12cqw solid var(--line);display:grid;place-items:center;color:var(--accent);font-weight:800;font-size:.95cqw}
+  .s-it b{display:block;font-size:1.3cqw;color:var(--ink);line-height:1.3}
+  .s-it span{font-size:1.05cqw;color:var(--muted)}
+  .s-foot{margin-top:2cqw;background:#f4e2d6;border-radius:99cqw;padding:.8cqw 2.2cqw;font-size:1.2cqw;color:var(--ink)}
+  .s-big{font-family:"Noto Serif KR",serif;font-weight:700;color:var(--accent);font-size:5.5cqw;line-height:1;margin-top:2cqw}
+  .s-bul{text-align:left;margin-top:2.4cqw;font-size:1.65cqw;color:var(--ink);list-style:none;padding:0}
+  .s-bul li{position:relative;padding-left:2cqw;margin:1cqw 0}
+  .s-bul li::before{content:"";position:absolute;left:0;top:.75em;width:.7cqw;height:.7cqw;border-radius:50%;background:var(--accent);transform:translateY(-50%)}
+  .gate{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(245,239,232,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .gate.on{display:flex}
+  .gate h3{font-size:clamp(20px,3vw,30px);margin:0 0 10px}
+  .gate p{color:var(--muted);margin:0 0 22px;font-size:15.5px}
+  .nav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}
+  .nav button{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;border-radius:12px;padding:12px 22px;cursor:pointer}
+  .nav button:disabled{opacity:.35;cursor:default}
+  .nav button.next{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .count{color:var(--muted);font-size:14.5px;min-width:70px}
+  .ghost{display:inline-block;text-decoration:none;color:var(--accent);font-weight:800;font-size:17px;border:1.5px solid var(--accent);border-radius:14px;padding:16px 30px}
   .final{background:linear-gradient(180deg,var(--bg),#f7dcc8);text-align:center;padding:84px 0 96px}
   footer{text-align:center;padding:26px 0 40px;color:var(--muted);font-size:13px;background:#f7dcc8}
   footer a{color:var(--accent);text-decoration:none;letter-spacing:.25em;font-weight:700;border:1.5px solid var(--accent);padding:5px 12px;border-radius:4px}
@@ -77,6 +118,9 @@
   dialog .btn{font-size:16px;padding:13px 28px}
 
   @media (max-width:760px){
+    .gate p br{display:none}
+    .stage.ended{aspect-ratio:auto}
+    .stage.ended .gate{position:relative;padding:40px 20px}
     header.hero{padding:64px 0 56px}
     .prd{flex-direction:column;align-items:flex-start;gap:10px}
     .grid2,.facts{grid-template-columns:1fr}
@@ -98,33 +142,65 @@
         <small>Product Requirements Document · 집 짓기 전 설계도 같은 것</small></p>
     </div>
     <div>
-      <button class="btn" type="button" data-cta="hero">발표자료 받기 →</button>
-      <div class="meta">무료 · PDF 23쪽</div>
+      <a class="btn" href="#preview" style="text-decoration:none;display:inline-block">맛보기 3쪽 넘겨 보기 ↓</a>
+      <div class="meta">전체 발표자료 23쪽 중 처음 3쪽</div>
     </div>
   </div>
 </header>
 
-<section>
+<section id="preview" style="padding-top:40px">
   <div class="wrap center">
-    <span class="label">AGENDA</span>
-    <h2 class="serif">이 자료에는 이 두 가지가 담겨 있어요</h2>
-    <div class="grid2" style="text-align:left">
-      <div class="card">
-        <div class="card-h"><span class="emo">🎁</span><div><span class="no">1</span><b>이런 서비스, 한번 만들어 보고 싶지 않으세요?</b></div></div>
-        <ol>
-          <li><i>1</i><div><b>구경하기</b><span>이틀 만에 생긴 진짜 서비스</span></div></li>
-          <li><i>2</i><div><b>왜 필요했을까</b><span>이모티콘 작가의 막막함</span></div></li>
-          <li><i>3</i><div><b>무엇을 해 주나</b><span>이모티콘 부업 매니저</span></div></li>
-        </ol>
+    <span class="label">맛 보 기</span>
+    <h2 class="serif" style="margin-bottom:26px">처음 3쪽을 먼저 넘겨 보세요</h2>
+    <div class="viewer">
+      <div class="stage" id="stage">
+        <div class="slide on" aria-label="1쪽">
+          <div class="s-kick">실사례 교육 · 2026.12</div>
+          <div class="s-title">PRD 한 장으로<br>진짜 서비스를 만들기까지</div>
+          <p class="s-sub">아이디어만 있으면, 나머지는 AI가 · 개발을 몰라도 괜찮아요</p>
+          <div class="s-card"><span class="s-pill">PRD가 뭐예요?</span><p>무엇을, 누구를 위해, 왜 만들지 적은 <span class="em">한 장짜리 계획서</span>예요<small>Product Requirements Document · 집 짓기 전 설계도 같은 것</small></p></div>
+          <div class="s-label mt">JUNGHYUNSO.SHOP</div>
+        </div>
+        <div class="slide" aria-label="2쪽">
+          <div class="s-label">AGENDA</div>
+          <div class="s-h">오늘은 이 두 가지를 이야기할게요</div>
+          <div class="s-cols">
+            <div class="s-col">
+              <div class="s-colh"><span class="e">🎁</span><b><i>1</i>이런 서비스, 한번 만들어 보고 싶지 않으세요?</b><span class="t">약 6분</span></div>
+              <div class="s-it"><u>1</u><div><b>구경하기</b><span>이틀 만에 생긴 진짜 서비스</span></div></div>
+              <div class="s-it"><u>2</u><div><b>왜 필요했을까</b><span>이모티콘 작가의 막막함</span></div></div>
+              <div class="s-it"><u>3</u><div><b>무엇을 해 주나</b><span>이모티콘 부업 매니저</span></div></div>
+            </div>
+            <div class="s-col">
+              <div class="s-colh"><span class="e">🙌</span><b><i>2</i>아이디어만 알려주세요. 나머지는 AI가 해드립니다</b><span class="t">약 17분</span></div>
+              <div class="s-it"><u>1</u><div><b>말 한 마디면 계획서</b><span>"PRD로 만들어줘"</span></div></div>
+              <div class="s-it"><u>2</u><div><b>딱 한 번, 준비 네 단계</b><span>결제 · 로그인 · 앱 · 맡기기</span></div></div>
+              <div class="s-it"><u>3</u><div><b>만들고 올리는 건 AI가</b><span>사람은 보고 고르기만</span></div></div>
+              <div class="s-it"><u>✍</u><div><b>이제 여러분 차례</b><span>내 아이디어로 프롬프트 써 보기</span></div></div>
+            </div>
+          </div>
+          <div class="s-foot">어려운 말은 오른쪽 "용어 풀이"에서 풀어 드려요</div>
+        </div>
+        <div class="slide" aria-label="3쪽">
+          <div class="s-kick">CHAPTER 1</div>
+          <div class="s-big">1</div>
+          <div class="s-title" style="font-size:4.6cqw;margin-top:1cqw">이런 서비스,<br>한번 만들어 보고 싶지 않으세요?</div>
+          <ul class="s-bul">
+            <li>이틀 만에, <span class="em">코드 한 줄 직접 안 쓰고</span> 만든 서비스예요</li>
+            <li>먼저 무엇을 만들었는지 <span class="em">구경</span>해 보세요</li>
+          </ul>
+        </div>
+        <div class="gate" id="gate">
+          <h3 class="serif">여기까지가 맛보기예요</h3>
+          <p>이틀 만에 만든 실제 서비스, AI에게 한 부탁 전부,<br>딱 한 번 하는 준비 네 단계까지 나머지 20쪽에 담았어요.</p>
+          <button class="btn" type="button" data-cta="gate">발표자료 받기 →</button>
+          <div class="meta">무료 · PDF 23쪽</div>
+        </div>
       </div>
-      <div class="card">
-        <div class="card-h"><span class="emo">🙌</span><div><span class="no">2</span><b>아이디어만 알려주세요. 나머지는 AI가 해드립니다</b></div></div>
-        <ol>
-          <li><i>1</i><div><b>말 한 마디면 계획서</b><span>"PRD로 만들어줘"</span></div></li>
-          <li><i>2</i><div><b>딱 한 번, 준비 네 단계</b><span>결제 · 로그인 · 앱 · 맡기기</span></div></li>
-          <li><i>3</i><div><b>만들고 올리는 건 AI가</b><span>사람은 보고 고르기만</span></div></li>
-          <li><i>✍</i><div><b>이제 여러분 차례</b><span>내 아이디어로 프롬프트 써 보기</span></div></li>
-        </ol>
+      <div class="nav">
+        <button type="button" id="prev" aria-label="이전 쪽">← 이전</button>
+        <span class="count" id="count">1 / 3</span>
+        <button type="button" id="next" class="next" aria-label="다음 쪽">다음 →</button>
       </div>
     </div>
   </div>
@@ -162,8 +238,7 @@
   <div class="wrap">
     <h2 class="serif" style="margin-bottom:14px">내 주변의 작은 불편도<br>서비스가 될 수 있어요</h2>
     <p style="color:var(--muted);margin:0 0 30px">전체 과정과 실제 프롬프트를 발표자료로 정리했어요.</p>
-    <button class="btn" type="button" data-cta="bottom">발표자료 받기 →</button>
-    <div class="meta">무료 · PDF 23쪽</div>
+    <a class="ghost" href="#preview">맛보기 3쪽 넘겨 보기 ↑</a>
   </div>
 </section>
 
@@ -180,7 +255,8 @@
 (function () {
   // 기록: /api/track → Apps Script → 구글 시트 '방문기록' 탭
   //  - 페이지 방문: 페이지 '/pretotype'
-  //  - 버튼 클릭:   페이지 '/pretotype#click-download-hero' 또는 '#click-download-bottom'
+  //  - 맛보기 3쪽 다 넘김(버튼 노출): '/pretotype#preview-done'
+  //  - 버튼 클릭: '/pretotype#click-download'
   function uid() { return Math.random().toString(36).slice(2, 10); }
   function vid() {
     try {
@@ -210,13 +286,44 @@
   var dlg = document.getElementById('thanks');
   document.querySelectorAll('[data-cta]').forEach(function (b) {
     b.addEventListener('click', function () {
-      var where = b.getAttribute('data-cta');
       var c = 0;
       try { c = Number(localStorage.getItem('pretotype.clicks') || 0) + 1; localStorage.setItem('pretotype.clicks', c); } catch (_) {}
-      send('/pretotype#click-download-' + where, '[클릭] 발표자료 받기 (' + (where === 'hero' ? '첫 화면' : '아래쪽') + ')', c);
+      send('/pretotype#click-download', '[클릭] 발표자료 받기 (맛보기 3쪽 뒤)', c);
       if (dlg && dlg.showModal) dlg.showModal(); else alert('관심 가져 주셔서 고마워요! 발표자료는 곧 열어 둘게요.');
     });
   });
+
+  // 맛보기 뷰어: 1~3쪽, 3쪽에서 '다음'을 누르면 버튼이 나옴
+  var imgs = document.querySelectorAll('#stage .slide'), gate = document.getElementById('gate');
+  var prev = document.getElementById('prev'), next = document.getElementById('next'), count = document.getElementById('count');
+  var i = 0, total = imgs.length, gateLogged = false, st = document.getElementById('stage');
+  function show(k) {
+    i = Math.max(0, Math.min(total, k));
+    imgs.forEach(function (im, j) { im.classList.toggle('on', j === Math.min(i, total - 1)); });
+    gate.classList.toggle('on', i === total);
+    st.classList.toggle('ended', i === total);
+    prev.disabled = i === 0;
+    next.disabled = i === total;
+    count.textContent = i === total ? '맛보기 끝' : (i + 1) + ' / ' + total;
+    if (i === total && !gateLogged) { gateLogged = true; send('/pretotype#preview-done', '[맛보기] 3쪽 다 넘김 (버튼 노출)', ''); }
+  }
+  prev.addEventListener('click', function () { show(i - 1); });
+  next.addEventListener('click', function () { show(i + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (dlg.open) return;
+    var r = document.getElementById('stage').getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    if (e.key === 'ArrowRight') show(i + 1);
+    if (e.key === 'ArrowLeft') show(i - 1);
+  });
+  var sx = null;
+  st.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  st.addEventListener('touchend', function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+  });
+  show(0);
   document.getElementById('thanks-close').addEventListener('click', function () { dlg.close(); });
 })();
 </script>
