@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PRD 한 장으로 진짜 서비스를 만들기까지 | 발표자료</title>
+<meta name="description" content="아이디어만 있으면, 나머지는 AI가. 개발을 몰라도 이틀 만에 진짜 서비스를 만든 과정을 담은 실사례 발표자료.">
+<meta property="og:title" content="PRD 한 장으로 진짜 서비스를 만들기까지">
+<meta property="og:description" content="아이디어만 있으면, 나머지는 AI가 · 개발을 몰라도 괜찮아요">
+<meta name="theme-color" content="#f5efe8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-kr@5/700.css">
+<style>
+  :root{--bg:#f5efe8;--card:#fffdf9;--ink:#36321f;--muted:#7a7468;--accent:#c0603a;--line:#e6dccf;--soft:#f6e3d6}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all}
+  .serif{font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-weight:700}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  .label{display:inline-block;border:1.5px solid var(--accent);color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.3em;padding:5px 14px;border-radius:4px}
+  .em{color:var(--accent);font-weight:700}
+
+  header.hero{text-align:center;padding:88px 0 72px;background:radial-gradient(ellipse at 50% 30%,#fbf6f0 0%,var(--bg) 70%)}
+  .kicker{color:var(--muted);letter-spacing:.35em;font-size:14px}
+  .hero h1{font-size:clamp(34px,6.4vw,68px);line-height:1.22;letter-spacing:-.02em;margin:22px 0 18px}
+  .sub{font-family:"Noto Serif KR",serif;font-style:italic;color:var(--muted);font-size:clamp(16px,2.2vw,21px);margin:0 0 34px}
+  .prd{display:inline-flex;align-items:center;gap:18px;text-align:left;background:var(--card);border-radius:18px;padding:18px 26px;box-shadow:0 10px 30px rgba(80,60,30,.08);margin-bottom:38px;max-width:100%}
+  .pill{background:var(--accent);color:#fff;font-weight:700;border-radius:999px;padding:8px 16px;white-space:nowrap;font-size:15px}
+  .prd p{margin:0;font-size:16.5px}
+  .prd small{display:block;color:var(--muted);font-size:13.5px}
+  .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:18px;background:var(--accent);color:#fff;border-radius:14px;padding:18px 34px;box-shadow:0 10px 24px rgba(192,96,58,.28);transition:transform .15s,box-shadow .15s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(192,96,58,.34)}
+  .btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  .meta{margin-top:12px;color:var(--muted);font-size:13.5px}
+
+  section{padding:72px 0}
+  .center{text-align:center}
+  h2{font-size:clamp(26px,4vw,40px);line-height:1.3;margin:16px 0 36px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .card{background:var(--card);border-radius:20px;padding:28px 30px;box-shadow:0 8px 26px rgba(80,60,30,.07)}
+  .card-h{display:flex;align-items:flex-start;gap:12px;border-bottom:1.5px dashed var(--line);padding-bottom:16px;margin-bottom:12px}
+  .card-h .emo{font-size:32px;line-height:1}
+  .card-h .no{color:var(--accent);font-weight:800;font-size:13px}
+  .card-h b{display:block;font-size:19px;line-height:1.35}
+  .time{margin-left:auto;background:var(--soft);color:var(--ink);font-size:13px;border-radius:999px;padding:3px 11px;white-space:nowrap}
+  .card ol{list-style:none;margin:0;padding:0}
+  .card li{display:flex;gap:14px;align-items:flex-start;padding:10px 0}
+  .card li i{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;color:var(--accent);font-weight:800;font-size:13px}
+  .card li b{display:block;font-size:16.5px}
+  .card li span{color:var(--muted);font-size:14.5px}
+
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .fact{background:var(--card);border-radius:18px;padding:26px 24px;text-align:center}
+  .fact .big{font-size:clamp(30px,4vw,42px);color:var(--accent);line-height:1.1}
+  .fact p{margin:10px 0 0;color:var(--muted);font-size:15px}
+
+  .quote{max-width:760px;margin:0 auto;background:var(--soft);border-radius:18px;padding:24px 28px}
+  .quote small{color:var(--accent);font-weight:800;letter-spacing:.2em;font-size:12.5px}
+  .quote div{background:#fff;border-radius:12px;padding:16px 20px;margin-top:10px;font-size:16.5px}
+  .steps{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:8px}
+  .step{background:var(--card);border-radius:16px;padding:18px 22px;min-width:180px;text-align:left}
+  .step .e{font-size:26px}
+  .step b{display:block;font-size:17px;margin-top:6px}
+  .step span{color:var(--muted);font-size:14px}
+
+  .final{background:linear-gradient(180deg,var(--bg),#f7dcc8);text-align:center;padding:84px 0 96px}
+  footer{text-align:center;padding:26px 0 40px;color:var(--muted);font-size:13px;background:#f7dcc8}
+  footer a{color:var(--accent);text-decoration:none;letter-spacing:.25em;font-weight:700;border:1.5px solid var(--accent);padding:5px 12px;border-radius:4px}
+
+  dialog{border:0;border-radius:22px;padding:34px 30px 26px;max-width:420px;width:calc(100% - 40px);background:var(--card);color:var(--ink);text-align:center;box-shadow:0 30px 80px rgba(40,30,10,.25)}
+  dialog::backdrop{background:rgba(54,50,31,.45)}
+  dialog .e{font-size:44px}
+  dialog h3{font-size:22px;margin:10px 0 8px}
+  dialog p{color:var(--muted);margin:0 0 22px;font-size:15.5px}
+  dialog .btn{font-size:16px;padding:13px 28px}
+
+  @media (max-width:760px){
+    header.hero{padding:64px 0 56px}
+    .prd{flex-direction:column;align-items:flex-start;gap:10px}
+    .grid2,.facts{grid-template-columns:1fr}
+    section{padding:54px 0}
+    .btn{width:100%;max-width:360px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">실사례 교육 · 2026.12</div>
+    <h1 class="serif">PRD 한 장으로<br>진짜 서비스를 만들기까지</h1>
+    <p class="sub">아이디어만 있으면, 나머지는 AI가 · 개발을 몰라도 괜찮아요</p>
+    <div class="prd">
+      <span class="pill">PRD가 뭐예요?</span>
+      <p>무엇을, 누구를 위해, 왜 만들지 적은 <span class="em">한 장짜리 계획서</span>예요
+        <small>Product Requirements Document · 집 짓기 전 설계도 같은 것</small></p>
+    </div>
+    <div>
+      <button class="btn" type="button" data-cta="hero">발표자료 받기 →</button>
+      <div class="meta">무료 · PDF 23쪽</div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap center">
+    <span class="label">AGENDA</span>
+    <h2 class="serif">이 자료에는 이 두 가지가 담겨 있어요</h2>
+    <div class="grid2" style="text-align:left">
+      <div class="card">
+        <div class="card-h"><span class="emo">🎁</span><div><span class="no">1</span><b>이런 서비스, 한번 만들어 보고 싶지 않으세요?</b></div></div>
+        <ol>
+          <li><i>1</i><div><b>구경하기</b><span>이틀 만에 생긴 진짜 서비스</span></div></li>
+          <li><i>2</i><div><b>왜 필요했을까</b><span>이모티콘 작가의 막막함</span></div></li>
+          <li><i>3</i><div><b>무엇을 해 주나</b><span>이모티콘 부업 매니저</span></div></li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="emo">🙌</span><div><span class="no">2</span><b>아이디어만 알려주세요. 나머지는 AI가 해드립니다</b></div></div>
+        <ol>
+          <li><i>1</i><div><b>말 한 마디면 계획서</b><span>"PRD로 만들어줘"</span></div></li>
+          <li><i>2</i><div><b>딱 한 번, 준비 네 단계</b><span>결제 · 로그인 · 앱 · 맡기기</span></div></li>
+          <li><i>3</i><div><b>만들고 올리는 건 AI가</b><span>사람은 보고 고르기만</span></div></li>
+          <li><i>✍</i><div><b>이제 여러분 차례</b><span>내 아이디어로 프롬프트 써 보기</span></div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap center">
+    <span class="label">실 제 로</span>
+    <h2 class="serif">기획자 한 명이, 코드 한 줄 직접 안 쓰고</h2>
+    <div class="facts">
+      <div class="fact"><div class="big serif">이틀</div><p>아이디어에서 누구나 들어와 쓰는<br>진짜 서비스가 되기까지</p></div>
+      <div class="fact"><div class="big serif">여섯 번</div><p>AI에게 한 긴 부탁의 전부.<br>나머지는 "네", "골랐어요"</p></div>
+      <div class="fact"><div class="big serif">한 번만</div><p>결제·가입·앱 준비는 딱 한 번.<br>그다음부터는 말로 부탁만</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap center">
+    <div class="quote" style="text-align:left">
+      <small>실제로 입력한 첫 프롬프트</small>
+      <div>나만의 이모티콘 생성 &amp; 카톡 등록 원스톱 도우미는 어때? 카톡 이모티콘 등록 규정 준수 도와주기 포함. <span class="em">PRD로 만들어줘</span></div>
+    </div>
+    <p style="color:var(--muted);margin:22px 0 10px">여러분이 할 일은 <span class="em">말하고, 보고, 고르기</span>. 만들고, 시험하고, 인터넷에 올리는 건 AI가 해요.</p>
+    <div class="steps">
+      <div class="step"><div class="e">💳</div><b>결제</b><span>구독과 주소</span></div>
+      <div class="step"><div class="e">🔑</div><b>가입·로그인</b><span>열쇠 미리 꽂기</span></div>
+      <div class="step"><div class="e">💻</div><b>Claude 앱 준비</b><span>일하는 모드로</span></div>
+      <div class="step"><div class="e">🤝</div><b>컴퓨터 맡기기</b><span>끝나면 끄기</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2 class="serif" style="margin-bottom:14px">내 주변의 작은 불편도<br>서비스가 될 수 있어요</h2>
+    <p style="color:var(--muted);margin:0 0 30px">전체 과정과 실제 프롬프트를 발표자료로 정리했어요.</p>
+    <button class="btn" type="button" data-cta="bottom">발표자료 받기 →</button>
+    <div class="meta">무료 · PDF 23쪽</div>
+  </div>
+</section>
+
+<footer><a href="/">JUNGHYUNSO.SHOP</a></footer>
+
+<dialog id="thanks" aria-labelledby="thanks-title">
+  <div class="e">🙏</div>
+  <h3 id="thanks-title">관심 가져 주셔서 고마워요!</h3>
+  <p>발표자료는 지금 마지막으로 다듬고 있어요.<br>곧 이 페이지에서 바로 받을 수 있게 열어 둘게요.</p>
+  <button class="btn" type="button" id="thanks-close">확인</button>
+</dialog>
+
+<script>
+(function () {
+  // 기록: /api/track → Apps Script → 구글 시트 '방문기록' 탭
+  //  - 페이지 방문: 페이지 '/pretotype'
+  //  - 버튼 클릭:   페이지 '/pretotype#click-download-hero' 또는 '#click-download-bottom'
+  function uid() { return Math.random().toString(36).slice(2, 10); }
+  function vid() {
+    try {
+      var v = localStorage.getItem('esm.vid');
+      if (!v) { v = uid() + uid(); localStorage.setItem('esm.vid', v); }
+      return v;
+    } catch (_) { return 'no-storage'; }
+  }
+  function send(path, title, n) {
+    if (location.hostname === 'localhost' || location.protocol === 'file:') return;
+    var body = JSON.stringify({
+      vid: vid(), path: path, title: title,
+      ref: document.referrer || '', lang: navigator.language || '',
+      screen: screen.width + 'x' + screen.height, localVisits: n || '',
+      tz: (Intl.DateTimeFormat().resolvedOptions().timeZone) || ''
+    });
+    try {
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' }));
+      else fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true });
+    } catch (_) {}
+  }
+
+  var n = 0;
+  try { n = Number(localStorage.getItem('pretotype.visits') || 0) + 1; localStorage.setItem('pretotype.visits', n); } catch (_) {}
+  send('/pretotype', document.title, n);
+
+  var dlg = document.getElementById('thanks');
+  document.querySelectorAll('[data-cta]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var where = b.getAttribute('data-cta');
+      var c = 0;
+      try { c = Number(localStorage.getItem('pretotype.clicks') || 0) + 1; localStorage.setItem('pretotype.clicks', c); } catch (_) {}
+      send('/pretotype#click-download-' + where, '[클릭] 발표자료 받기 (' + (where === 'hero' ? '첫 화면' : '아래쪽') + ')', c);
+      if (dlg && dlg.showModal) dlg.showModal(); else alert('관심 가져 주셔서 고마워요! 발표자료는 곧 열어 둘게요.');
+    });
+  });
+  document.getElementById('thanks-close').addEventListener('click', function () { dlg.close(); });
+})();
+</script>
+</body>
+</html>
